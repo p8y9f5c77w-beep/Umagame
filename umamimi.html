@@ -1,0 +1,3664 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>不思議なウマミミ見参！ - ローグライクアクションRPG</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Shippori+Mincho:wght@700;800&display=swap');
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b0e17;
+      color: #f8fafc;
+      font-family: 'Noto Sans JP', sans-serif;
+    }
+
+    .font-mincho {
+      font-family: 'Shippori Mincho', serif;
+    }
+
+    .btn-wa {
+      background: linear-gradient(135deg, #1e293b 0%, #31102f 50%, #1e1b4b 100%);
+      border: 2px solid #d97706;
+      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+
+    .btn-wa:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.15);
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-wa:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-crimson {
+      background: linear-gradient(135deg, #9f1239 0%, #be123c 50%, #881337 100%);
+      border: 2px solid #fbbf24;
+      box-shadow: 0 4px 16px rgba(225, 29, 72, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+
+    .btn-crimson:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.12);
+    }
+
+    .btn-crimson:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #b45309;
+      border-radius: 9999px;
+    }
+
+    canvas {
+      display: block;
+    }
+  </style>
+</head>
+<body class="w-screen h-screen overflow-hidden flex flex-col">
+
+  <!-- ==================== タイトル画面 ==================== -->
+  <div id="title-screen" class="relative w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-br from-[#0f172a] via-[#1e1b4b] to-[#2e1025] overflow-y-auto">
+    <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(#f59e0b 1px, transparent 1px); background-size: 28px 28px;"></div>
+
+    <div class="relative z-10 max-w-4xl w-full bg-slate-900/85 backdrop-blur-md border-2 border-amber-500/70 rounded-3xl p-5 sm:p-8 shadow-2xl flex flex-col md:flex-row items-center gap-6">
+      <!-- 左側：主人公キャラクターポートレート（Canvas高精細描画） -->
+      <div class="flex flex-col items-center shrink-0">
+        <div class="relative p-2 rounded-2xl bg-gradient-to-b from-amber-500/30 to-rose-900/40 border border-amber-400/50 shadow-inner">
+          <canvas id="hero-portrait-canvas" width="220" height="280" class="rounded-xl bg-slate-950/70"></canvas>
+          <span class="absolute bottom-3 right-3 px-2.5 py-0.5 text-xs font-bold rounded-full bg-amber-600/90 text-white border border-amber-300 shadow">
+            疾風のウマミミ剣士
+          </span>
+        </div>
+      </div>
+
+      <!-- 右側：タイトルロゴ＆メインメニュー -->
+      <div class="flex-1 flex flex-col items-center md:items-start text-center md:text-left">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-950/90 border border-amber-400/60 text-amber-300 text-xs font-bold mb-2">
+          <span>⚔️ ランダム生成ダンジョン・ローグライクアクションRPG</span>
+        </div>
+
+        <h1 class="font-mincho text-3xl sm:text-5xl font-extrabold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-rose-300 drop-shadow-md leading-tight mb-2">
+          不思議なウマミミ<br class="hidden sm:inline" />見参！
+        </h1>
+
+        <p class="text-slate-300 text-xs sm:text-sm mb-5 leading-relaxed">
+          入るたびに姿を変える全10階層の不思議の迷宮へ挑め！<br />
+          必殺の真空斬撃<span class="text-amber-300 font-bold">「かまいたち」</span>と<span class="text-orange-300 font-bold">「にんじん」</span>を携え、最奥B10Fに潜む魔王騎士を討ち果たそう。
+        </p>
+
+        <!-- コントローラー接続ステータスバッジ -->
+        <div id="title-gamepad-status" class="mb-4 px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700 text-xs text-slate-300 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-slate-500" id="title-gp-dot"></span>
+          <span id="title-gp-text">コントローラー未接続（キーボード操作有効）</span>
+        </div>
+
+        <!-- メインアクションボタン群 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+          <button id="btn-start-game" class="btn-crimson col-span-1 sm:col-span-2 py-3.5 px-6 rounded-2xl text-lg font-extrabold text-white tracking-wider flex items-center justify-center gap-2 cursor-pointer">
+            <span>🗡️</span>
+            <span>冒険に出発する（B1Fから）</span>
+          </button>
+
+          <button id="btn-open-load" class="btn-wa py-2.5 px-4 rounded-xl text-sm font-bold text-amber-100 flex items-center justify-center gap-2 cursor-pointer">
+            <span>📜</span>
+            <span>つづきから（10スロット）</span>
+          </button>
+
+          <button id="btn-open-config" class="btn-wa py-2.5 px-4 rounded-xl text-sm font-bold text-amber-100 flex items-center justify-center gap-2 cursor-pointer">
+            <span>🎮</span>
+            <span>操作・キーコンフィグ</span>
+          </button>
+
+          <button id="btn-open-encyclopedia" class="btn-wa py-2.5 px-4 rounded-xl text-sm font-bold text-amber-100 flex items-center justify-center gap-2 cursor-pointer">
+            <span>📖</span>
+            <span>魔物図鑑（全52種）</span>
+          </button>
+
+          <button id="btn-title-sound" class="btn-wa py-2.5 px-4 rounded-xl text-sm font-bold text-amber-100 flex items-center justify-center gap-2 cursor-pointer">
+            <span id="title-sound-icon">🔊</span>
+            <span id="title-sound-label">効果音: ON</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ゲームプレイ画面 ==================== -->
+  <div id="game-screen" class="hidden relative w-full h-full flex flex-col">
+    <!-- 上部ステータスバー（HUD） -->
+    <header class="w-full bg-slate-900/95 border-b border-amber-500/40 px-3 py-2 flex flex-wrap items-center justify-between gap-2 z-20 shadow-md">
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span id="hud-floor" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-amber-600 to-rose-700 text-white font-extrabold text-xs sm:text-sm shadow">
+          B1F / 10F
+        </span>
+        <span id="hud-level" class="text-xs sm:text-sm font-bold text-amber-300">Lv.1</span>
+        <span id="hud-gp-badge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-[11px] text-emerald-300">
+          ⌨️ キーボード
+        </span>
+      </div>
+
+      <!-- HP / 技力(SP) / 満腹度ゲージ -->
+      <div class="flex items-center gap-2 sm:gap-4 flex-1 max-w-xl">
+        <div class="flex-1">
+          <div class="flex justify-between text-[11px] font-bold mb-0.5">
+            <span class="text-rose-300">HP</span>
+            <span id="hud-hp-text" class="text-white">120 / 120</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-700">
+            <div id="hud-hp-bar" class="h-full bg-gradient-to-r from-rose-600 to-emerald-400 transition-all duration-150" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <div class="flex-1">
+          <div class="flex justify-between text-[11px] font-bold mb-0.5">
+            <span class="text-cyan-300">技力</span>
+            <span id="hud-sp-text" class="text-white">100 / 100</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-700">
+            <div id="hud-sp-bar" class="h-full bg-gradient-to-r from-blue-600 to-cyan-300 transition-all duration-150" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <div class="flex-1">
+          <div class="flex justify-between text-[11px] font-bold mb-0.5">
+            <span class="text-amber-300">満腹度</span>
+            <span id="hud-hunger-text" class="text-white">100%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-700">
+            <div id="hud-hunger-bar" class="h-full bg-gradient-to-r from-orange-600 to-amber-300 transition-all duration-150" style="width: 100%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右上クイックメニューボタン -->
+      <div class="flex items-center gap-1.5">
+        <div id="hud-buffs" class="hidden md:flex items-center gap-1 mr-1 text-xs"></div>
+        <button id="btn-hud-bag" class="btn-wa px-2.5 py-1.5 rounded-lg text-xs font-bold text-amber-100 cursor-pointer" title="持ち物 (C)">
+          🎒 道具
+        </button>
+        <button id="btn-hud-save" class="btn-wa px-2.5 py-1.5 rounded-lg text-xs font-bold text-amber-100 cursor-pointer" title="どこでもセーブ">
+          💾 保存
+        </button>
+        <button id="btn-hud-config" class="btn-wa px-2.5 py-1.5 rounded-lg text-xs font-bold text-amber-100 cursor-pointer" title="キーコンフィグ">
+          ⚙️ 設定
+        </button>
+        <button id="btn-hud-sound" class="btn-wa px-2.5 py-1.5 rounded-lg text-xs font-bold text-amber-100 cursor-pointer" title="効果音切替">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- 中央ゲームキャンバスエリア -->
+    <main id="canvas-container" class="relative flex-1 w-full overflow-hidden bg-[#090b10]">
+      <canvas id="game-canvas" class="w-full h-full"></canvas>
+
+      <!-- 右上ミニマップ -->
+      <div class="absolute top-3 right-3 z-10 p-1.5 rounded-xl bg-slate-950/85 border border-amber-500/40 shadow-lg pointer-events-none">
+        <canvas id="minimap-canvas" width="140" height="140" class="rounded-lg"></canvas>
+        <div id="room-type-label" class="text-[10px] text-center text-amber-300/90 mt-1 font-bold">探索中</div>
+      </div>
+
+      <!-- アクションガイド（インタラクト可能時表示） -->
+      <div id="interact-prompt" class="hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-16 z-10 px-4 py-1.5 rounded-full bg-amber-950/90 border border-amber-400 text-amber-100 text-xs sm:text-sm font-bold shadow-lg pointer-events-none animate-bounce">
+        [E / 決定] 調べる
+      </div>
+
+      <!-- 左下：メッセージログ -->
+      <div id="message-log" class="absolute bottom-16 left-3 z-10 w-64 sm:w-80 max-h-28 overflow-hidden flex flex-col justify-end gap-1 pointer-events-none text-xs"></div>
+
+      <!-- スマホ・タッチ操作用バーチャルパッド -->
+      <div id="touch-controls" class="sm:hidden absolute bottom-16 right-3 z-20 flex items-center gap-2">
+        <button id="touch-btn-special" class="w-12 h-12 rounded-full bg-cyan-900/80 border-2 border-cyan-400 text-cyan-100 font-bold text-xs shadow-lg active:scale-95">かまいたち</button>
+        <button id="touch-btn-attack" class="w-14 h-14 rounded-full bg-rose-900/85 border-2 border-amber-400 text-white font-bold text-sm shadow-lg active:scale-95">攻撃</button>
+        <button id="touch-btn-interact" class="w-11 h-11 rounded-full bg-amber-900/80 border-2 border-amber-300 text-amber-100 font-bold text-xs shadow-lg active:scale-95">調べる</button>
+      </div>
+    </main>
+
+    <!-- 下部：クイックアイテムスロット（コントローラー L1/R1選択 & ボタン即使用対応） -->
+    <footer class="w-full bg-slate-900/95 border-t border-slate-700/80 px-2 sm:px-4 py-1.5 flex items-center justify-between gap-2 z-20">
+      <div class="flex items-center gap-1.5 overflow-x-auto">
+        <button id="btn-item-prev" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-amber-300 shrink-0 cursor-pointer" title="前のアイテム (L1 / [)">◀ L1</button>
+        <div id="quick-slots" class="flex items-center gap-1.5"></div>
+        <button id="btn-item-next" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-amber-300 shrink-0 cursor-pointer" title="次のアイテム (R1 / ])">R1 ▶</button>
+        <button id="btn-item-use-selected" class="btn-crimson px-2.5 py-1 rounded-lg text-[11px] font-bold text-white shrink-0 cursor-pointer" title="選択中アイテムを使用 (△ / X / Q)">
+          使う
+        </button>
+      </div>
+      <div id="control-hints" class="hidden xl:flex items-center gap-3 text-[11px] text-slate-400">
+        <span><strong class="text-slate-200">移動:</strong> WASD/矢印/Lスティック</span>
+        <span><strong class="text-slate-200">剣撃:</strong> Z/決定</span>
+        <span><strong class="text-cyan-300">かまいたち:</strong> X/□(Y)</span>
+        <span><strong class="text-amber-300">道具選択/使用:</strong> L1・R1 / △(X)</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== モーダル：インベントリ（持ち物） ==================== -->
+  <div id="modal-inventory" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-amber-500/70 rounded-2xl max-w-2xl w-full p-5 shadow-2xl flex flex-col max-h-[85vh]">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-3">
+        <h2 class="font-mincho text-xl font-bold text-amber-300 flex items-center gap-2">
+          <span>🎒</span> <span>持ち物袋（十字キー/スティック選択・決定で使用）</span>
+        </h2>
+        <button class="close-modal px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-bold cursor-pointer">✕ 閉じる</button>
+      </div>
+      <div id="inventory-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 overflow-y-auto pr-1 flex-1"></div>
+      <div id="inventory-desc" class="mt-3 p-3 rounded-xl bg-slate-950/90 border border-slate-700 text-xs sm:text-sm text-slate-300 min-h-[3.5rem]">
+        アイテムを選択して「使う」ことができます。
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル：どこでもセーブ＆ロード（10スロット） ==================== -->
+  <div id="modal-saveload" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-amber-500/70 rounded-2xl max-w-2xl w-full p-5 shadow-2xl flex flex-col max-h-[88vh]">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-3">
+        <h2 id="saveload-title" class="font-mincho text-xl font-bold text-amber-300 flex items-center gap-2">
+          <span>💾</span> <span>どこでもセーブ＆ロード（全10スロット）</span>
+        </h2>
+        <button class="close-modal px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-bold cursor-pointer">✕ 閉じる</button>
+      </div>
+      <p class="text-xs text-slate-400 mb-3">ダンジョン内のどこでも10個のスロットに記録・復元できます。</p>
+      <div id="save-slots-list" class="flex flex-col gap-2 overflow-y-auto pr-1 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル：コントローラー＆キーコンフィグ ==================== -->
+  <div id="modal-config" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-amber-500/70 rounded-2xl max-w-2xl w-full p-5 shadow-2xl flex flex-col max-h-[88vh]">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-3">
+        <h2 class="font-mincho text-xl font-bold text-amber-300 flex items-center gap-2">
+          <span>🎮</span> <span>コントローラー＆キーコンフィグ</span>
+        </h2>
+        <button class="close-modal px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-bold cursor-pointer">✕ 閉じる</button>
+      </div>
+
+      <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-700 mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div>
+          <span class="text-slate-400">接続デバイス: </span>
+          <span id="config-gp-name" class="font-bold text-emerald-300">未接続</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-preset-switch" class="px-2.5 py-1 rounded bg-rose-900/80 hover:bg-rose-800 border border-rose-500 text-white font-bold cursor-pointer">Switch Pro標準</button>
+          <button id="btn-preset-ps" class="px-2.5 py-1 rounded bg-blue-900/80 hover:bg-blue-800 border border-blue-500 text-white font-bold cursor-pointer">DS4 / DS5標準</button>
+          <button id="btn-reset-config" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 cursor-pointer">初期値に戻す</button>
+        </div>
+      </div>
+
+      <div id="config-waiting-banner" class="hidden mb-3 p-3 rounded-xl bg-amber-900/80 border border-amber-400 text-center text-sm font-bold text-amber-100 animate-pulse">
+        割り当てたい「キーボードのキー」または「コントローラーのボタン」を押してください...
+      </div>
+
+      <div id="config-bindings-list" class="flex flex-col gap-2 overflow-y-auto pr-1 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル：魔物図鑑（全52種） ==================== -->
+  <div id="modal-encyclopedia" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-amber-500/70 rounded-2xl max-w-3xl w-full p-5 shadow-2xl flex flex-col max-h-[88vh]">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-3">
+        <h2 class="font-mincho text-xl font-bold text-amber-300 flex items-center gap-2">
+          <span>📖</span> <span>迷宮の魔物図鑑（全52種）</span>
+        </h2>
+        <button class="close-modal px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-bold cursor-pointer">✕ 閉じる</button>
+      </div>
+      <div id="encyclopedia-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 overflow-y-auto pr-1 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル：クリア / ゲームオーバー ==================== -->
+  <div id="modal-result" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-amber-400 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl">
+      <div id="result-icon" class="text-5xl mb-3">🏆</div>
+      <h2 id="result-title" class="font-mincho text-2xl sm:text-3xl font-extrabold text-amber-300 mb-2">ダンジョン踏破！</h2>
+      <p id="result-desc" class="text-sm text-slate-300 mb-4 leading-relaxed">
+        見事B10Fの深淵の魔王騎士を撃破し、不思議な迷宮を制覇しました！
+      </p>
+      <div id="result-stats" class="p-3 rounded-xl bg-slate-950/90 border border-slate-700 text-xs text-slate-300 mb-5 space-y-1"></div>
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button id="btn-result-retry" class="btn-crimson px-5 py-2.5 rounded-xl font-bold text-white cursor-pointer">もう一度挑む</button>
+        <button id="btn-result-title" class="btn-wa px-5 py-2.5 rounded-xl font-bold text-amber-100 cursor-pointer">タイトルへ戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    // ==================== 1. Web Audio API 効果音エンジン（安全な遅延初期化） ====================
+    class SoundManager {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      ensureContext() {
+        if (!this.enabled) return null;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        } catch (e) {
+          this.ctx = null;
+        }
+        return this.ctx;
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        this.updateUI();
+        if (this.enabled) {
+          this.playTone(660, 'sine', 0.08, 0.15);
+        }
+      }
+
+      updateUI() {
+        const tIcon = document.getElementById('title-sound-icon');
+        const tLabel = document.getElementById('title-sound-label');
+        const hBtn = document.getElementById('btn-hud-sound');
+        if (tIcon) tIcon.textContent = this.enabled ? '🔊' : '🔇';
+        if (tLabel) tLabel.textContent = this.enabled ? '効果音: ON' : '効果音: OFF';
+        if (hBtn) hBtn.textContent = this.enabled ? '🔊' : '🔇';
+      }
+
+      playTone(freq, type = 'sine', duration = 0.12, volume = 0.15, slideFreq = null) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideFreq) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideFreq), now + duration);
+          }
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
+      }
+
+      playNoise(duration = 0.15, volume = 0.15, bandpass = 1200) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const bufferSize = Math.max(1, Math.floor(ctx.sampleRate * duration));
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = bandpass;
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          noise.start(now);
+          noise.stop(now + duration);
+        } catch (e) {}
+      }
+
+      seSword() {
+        this.playNoise(0.11, 0.18, 1800);
+        this.playTone(420, 'triangle', 0.09, 0.12, 160);
+      }
+      seKamaitachi() {
+        this.playNoise(0.24, 0.22, 2600);
+        this.playTone(880, 'sine', 0.22, 0.16, 320);
+        this.playTone(1320, 'triangle', 0.18, 0.1, 540);
+      }
+      seHit() {
+        this.playTone(150, 'sawtooth', 0.1, 0.18, 55);
+      }
+      seDamage() {
+        this.playTone(110, 'sawtooth', 0.2, 0.24, 45);
+        this.playNoise(0.16, 0.2, 500);
+      }
+      seHeal() {
+        this.playTone(523.25, 'sine', 0.12, 0.15);
+        setTimeout(() => this.playTone(659.25, 'sine', 0.12, 0.15), 80);
+        setTimeout(() => this.playTone(783.99, 'sine', 0.18, 0.16), 160);
+      }
+      seEat() {
+        this.playTone(340, 'triangle', 0.08, 0.15);
+        setTimeout(() => this.playTone(480, 'triangle', 0.1, 0.15), 90);
+      }
+      sePickup() {
+        this.playTone(740, 'sine', 0.08, 0.14, 980);
+      }
+      seStairs() {
+        this.playTone(330, 'triangle', 0.1, 0.14);
+        setTimeout(() => this.playTone(440, 'triangle', 0.1, 0.14), 90);
+        setTimeout(() => this.playTone(587.33, 'triangle', 0.18, 0.16), 180);
+      }
+      seBossDefeat() {
+        const fanfare = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        fanfare.forEach((n, i) => {
+          setTimeout(() => this.playTone(n, 'triangle', 0.22, 0.22), i * 120);
+        });
+      }
+      seLaser() {
+        this.playTone(980, 'sawtooth', 0.28, 0.22, 220);
+        this.playNoise(0.22, 0.18, 2200);
+      }
+      seSteal() {
+        this.playTone(620, 'square', 0.08, 0.16, 880);
+        setTimeout(() => this.playTone(420, 'square', 0.12, 0.16, 260), 75);
+      }
+      seBind() {
+        this.playTone(280, 'sawtooth', 0.25, 0.2, 140);
+        this.playTone(310, 'sine', 0.25, 0.15, 155);
+      }
+      seSummon() {
+        this.playTone(220, 'triangle', 0.3, 0.18, 520);
+      }
+      seSplit() {
+        this.playTone(340, 'sine', 0.12, 0.18, 680);
+      }
+      seBreakItem() {
+        this.playNoise(0.2, 0.25, 800);
+        this.playTone(190, 'sawtooth', 0.22, 0.24, 60);
+      }
+      seReflect() {
+        this.playTone(920, 'sine', 0.14, 0.2, 1480);
+        this.playTone(620, 'triangle', 0.16, 0.16, 1120);
+      }
+      seEnemyHeal() {
+        this.playTone(440, 'sine', 0.12, 0.14, 660);
+        setTimeout(() => this.playTone(587.33, 'sine', 0.16, 0.14, 880), 80);
+      }
+      seBossTransform() {
+        this.playNoise(0.45, 0.28, 400);
+        this.playTone(140, 'sawtooth', 0.55, 0.26, 55);
+        setTimeout(() => this.playTone(220, 'sawtooth', 0.45, 0.24, 440), 160);
+        setTimeout(() => this.playTone(330, 'triangle', 0.5, 0.24, 660), 340);
+      }
+    }
+    const sound = new SoundManager();
+
+    // ==================== 2. 入力・Gamepad API & キーコンフィグ管理 ====================
+    const DEFAULT_BINDINGS = {
+      attack:   { label: '通常攻撃（剣撃）',     key: 'KeyZ',         altKey: 'KeyJ',  gpButton: 0 }, // PS:× / Switch:B
+      special:  { label: '必殺技（かまいたち）', key: 'KeyX',         altKey: 'KeyK',  gpButton: 2 }, // PS:□ / Switch:Y
+      interact: { label: '調べる / 階段 / 決定', key: 'KeyE',         altKey: 'Enter', gpButton: 1 }, // PS:○ / Switch:A
+      useItem:  { label: '選択中アイテム使用',   key: 'KeyQ',         altKey: null,    gpButton: 3 }, // PS:△ / Switch:X
+      itemPrev: { label: 'アイテム切替（前へ）', key: 'BracketLeft',  altKey: null,    gpButton: 4 }, // L1 / L
+      itemNext: { label: 'アイテム切替（次へ）', key: 'BracketRight', altKey: null,    gpButton: 5 }, // R1 / R
+      menu:     { label: '持ち物袋メニュー',     key: 'KeyC',         altKey: 'KeyI',  gpButton: 9 }, // OPTIONS / +
+      dash:     { label: '疾風ステップ（回避）', key: 'ShiftLeft',    altKey: 'Space', gpButton: 7 }  // R2 / ZR
+    };
+
+    class InputManager {
+      constructor() {
+        this.keysDown = new Set();
+        this.keysJustPressed = new Set();
+        this.gpButtonsPrev = new Map();
+        this.gpButtonsJustPressed = new Set();
+        this.gpStickNavCooldown = 0;
+        this.gamepadType = 'keyboard';
+        this.gamepadName = '';
+        this.bindings = this.loadBindings();
+        this.remappingAction = null;
+
+        window.addEventListener('keydown', (e) => {
+          if (this.remappingAction) {
+            e.preventDefault();
+            this.bindings[this.remappingAction].key = e.code;
+            this.remappingAction = null;
+            this.saveBindings();
+            renderConfigModal(true);
+            return;
+          }
+          if (!this.keysDown.has(e.code)) {
+            this.keysJustPressed.add(e.code);
+          }
+          this.keysDown.add(e.code);
+        });
+
+        window.addEventListener('keyup', (e) => {
+          this.keysDown.delete(e.code);
+        });
+
+        window.addEventListener('gamepadconnected', (e) => {
+          this.detectGamepadType(e.gamepad);
+          this.updateGamepadUI();
+        });
+
+        window.addEventListener('gamepaddisconnected', () => {
+          this.gamepadType = 'keyboard';
+          this.gamepadName = '';
+          this.updateGamepadUI();
+        });
+      }
+
+      loadBindings() {
+        try {
+          const raw = localStorage.getItem('umamimi_bindings_v3');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            const merged = JSON.parse(JSON.stringify(DEFAULT_BINDINGS));
+            for (const k in merged) {
+              if (parsed[k]) {
+                merged[k].key = parsed[k].key ?? merged[k].key;
+                merged[k].gpButton = parsed[k].gpButton ?? merged[k].gpButton;
+              }
+            }
+            return merged;
+          }
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(DEFAULT_BINDINGS));
+      }
+
+      saveBindings() {
+        try {
+          localStorage.setItem('umamimi_bindings_v3', JSON.stringify(this.bindings));
+        } catch (e) {}
+      }
+
+      resetBindings() {
+        this.bindings = JSON.parse(JSON.stringify(DEFAULT_BINDINGS));
+        this.saveBindings();
+      }
+
+      detectGamepadType(gp) {
+        if (!gp) return;
+        this.gamepadName = gp.id || 'Gamepad';
+        const idLower = this.gamepadName.toLowerCase();
+        if (idLower.includes('057e') || idLower.includes('nintendo') || idLower.includes('pro controller')) {
+          this.gamepadType = 'switch';
+        } else if (idLower.includes('0ce6') || idLower.includes('dualsense') || idLower.includes('054c-0ce6')) {
+          this.gamepadType = 'ds5';
+        } else if (idLower.includes('054c') || idLower.includes('dualshock') || idLower.includes('wireless controller')) {
+          this.gamepadType = 'ds4';
+        } else {
+          this.gamepadType = 'xbox';
+        }
+      }
+
+      getButtonLabel(gpBtnIdx) {
+        const maps = {
+          switch: ['B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', '-', '+', 'L3', 'R3', '↑', '↓', '←', '→'],
+          ds4:    ['×', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'SHARE', 'OPT', 'L3', 'R3', '↑', '↓', '←', '→'],
+          ds5:    ['×', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'CREATE', 'OPT', 'L3', 'R3', '↑', '↓', '←', '→'],
+          xbox:   ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'VIEW', 'MENU', 'L3', 'R3', '↑', '↓', '←', '→'],
+          keyboard: ['Btn0', 'Btn1', 'Btn2', 'Btn3', 'Btn4', 'Btn5', 'Btn6', 'Btn7', 'Btn8', 'Btn9', 'Btn10', 'Btn11', '↑', '↓', '←', '→']
+        };
+        const arr = maps[this.gamepadType] || maps.xbox;
+        return arr[gpBtnIdx] || `Btn${gpBtnIdx}`;
+      }
+
+      updateGamepadUI() {
+        const dot = document.getElementById('title-gp-dot');
+        const txt = document.getElementById('title-gp-text');
+        const hudBadge = document.getElementById('hud-gp-badge');
+        const cfgName = document.getElementById('config-gp-name');
+
+        const typeNames = {
+          switch: '🎮 Switch Proコントローラー',
+          ds4: '🎮 DualShock 4 (PS4)',
+          ds5: '🎮 DualSense (PS5)',
+          xbox: '🎮 ゲームパッド接続中',
+          keyboard: '⌨️ キーボード'
+        };
+
+        if (this.gamepadType !== 'keyboard') {
+          if (dot) { dot.classList.remove('bg-slate-500'); dot.classList.add('bg-emerald-400', 'animate-pulse'); }
+          if (txt) txt.textContent = `${typeNames[this.gamepadType]} 接続中`;
+          if (hudBadge) hudBadge.textContent = typeNames[this.gamepadType];
+          if (cfgName) cfgName.textContent = `${typeNames[this.gamepadType]} (${this.gamepadName.slice(0, 28)})`;
+        } else {
+          if (dot) { dot.classList.add('bg-slate-500'); dot.classList.remove('bg-emerald-400', 'animate-pulse'); }
+          if (txt) txt.textContent = 'コントローラー未接続（キーボード操作有効）';
+          if (hudBadge) hudBadge.textContent = '⌨️ キーボード';
+          if (cfgName) cfgName.textContent = '未接続';
+        }
+      }
+
+      pollGamepad(dt = 0.016) {
+        this.gpButtonsJustPressed.clear();
+        if (this.gpStickNavCooldown > 0) this.gpStickNavCooldown -= dt;
+        if (!navigator.getGamepads) return;
+        let pads;
+        try {
+          pads = navigator.getGamepads();
+        } catch (e) {
+          return;
+        }
+        let activePad = null;
+        for (let i = 0; i < pads.length; i++) {
+          if (pads[i] && pads[i].connected) {
+            activePad = pads[i];
+            break;
+          }
+        }
+        if (!activePad) return;
+
+        if (this.gamepadType === 'keyboard') {
+          this.detectGamepadType(activePad);
+          this.updateGamepadUI();
+        }
+
+        activePad.buttons.forEach((btn, idx) => {
+          const pressed = btn.pressed || btn.value > 0.5;
+          const prev = this.gpButtonsPrev.get(idx) || false;
+          if (pressed && !prev) {
+            this.gpButtonsJustPressed.add(idx);
+            if (this.remappingAction) {
+              this.bindings[this.remappingAction].gpButton = idx;
+              this.remappingAction = null;
+              this.saveBindings();
+              renderConfigModal(true);
+            }
+          }
+          this.gpButtonsPrev.set(idx, pressed);
+        });
+
+        if (this.gpStickNavCooldown <= 0) {
+          const axX = activePad.axes[0] || 0;
+          const axY = activePad.axes[1] || 0;
+          if (axY < -0.65) { this.gpButtonsJustPressed.add(12); this.gpStickNavCooldown = 0.22; }
+          else if (axY > 0.65) { this.gpButtonsJustPressed.add(13); this.gpStickNavCooldown = 0.22; }
+          else if (axX < -0.65) { this.gpButtonsJustPressed.add(14); this.gpStickNavCooldown = 0.22; }
+          else if (axX > 0.65) { this.gpButtonsJustPressed.add(15); this.gpStickNavCooldown = 0.22; }
+        }
+      }
+
+      getMoveVector() {
+        let dx = 0;
+        let dy = 0;
+
+        if (this.keysDown.has('KeyW') || this.keysDown.has('ArrowUp')) dy -= 1;
+        if (this.keysDown.has('KeyS') || this.keysDown.has('ArrowDown')) dy += 1;
+        if (this.keysDown.has('KeyA') || this.keysDown.has('ArrowLeft')) dx -= 1;
+        if (this.keysDown.has('KeyD') || this.keysDown.has('ArrowRight')) dx += 1;
+
+        if (navigator.getGamepads) {
+          try {
+            const pads = navigator.getGamepads();
+            for (let i = 0; i < pads.length; i++) {
+              const gp = pads[i];
+              if (gp && gp.connected) {
+                const axX = gp.axes[0] || 0;
+                const axY = gp.axes[1] || 0;
+                if (Math.abs(axX) > 0.22) dx += axX;
+                if (Math.abs(axY) > 0.22) dy += axY;
+                if (gp.buttons[12]?.pressed) dy -= 1;
+                if (gp.buttons[13]?.pressed) dy += 1;
+                if (gp.buttons[14]?.pressed) dx -= 1;
+                if (gp.buttons[15]?.pressed) dx += 1;
+                break;
+              }
+            }
+          } catch (e) {}
+        }
+
+        const len = Math.hypot(dx, dy);
+        if (len > 1) {
+          dx /= len;
+          dy /= len;
+        }
+        return { dx, dy };
+      }
+
+      isActionJustPressed(actionName) {
+        const b = this.bindings[actionName];
+        if (!b) return false;
+        if (this.keysJustPressed.has(b.key) || (b.altKey && this.keysJustPressed.has(b.altKey))) {
+          return true;
+        }
+        if (this.gpButtonsJustPressed.has(b.gpButton)) {
+          return true;
+        }
+        return false;
+      }
+
+      endFrame() {
+        this.keysJustPressed.clear();
+      }
+    }
+    const input = new InputManager();
+
+    // ==================== 3. アイテム定義（にんじん各種・おにぎり・回復薬・お札） ====================
+    const ITEM_TYPES = {
+      carrot: {
+        id: 'carrot',
+        name: 'にんじん',
+        icon: '🥕',
+        color: '#fb923c',
+        category: 'food',
+        desc: 'ウマミミ剣士の大好物。満腹度を 30% 回復する。'
+      },
+      big_carrot: {
+        id: 'big_carrot',
+        name: '大きいにんじん',
+        icon: '🥕✨',
+        color: '#f97316',
+        category: 'food',
+        desc: 'ずっしり育った特大にんじん。満腹度を 65% 回復し、技力も 25 回復する。'
+      },
+      rainbow_carrot: {
+        id: 'rainbow_carrot',
+        name: 'にじいろにんじん',
+        icon: '🌈🥕',
+        color: '#e879f9',
+        category: 'food',
+        desc: '七色に輝く伝説のにんじん。満腹度を全回復し、HPを 80 回復する！'
+      },
+      onigiri: {
+        id: 'onigiri',
+        name: 'おにぎり',
+        icon: '🍙',
+        color: '#f8fafc',
+        category: 'food',
+        desc: 'ほっかほかの塩むすび。満腹度を 50% 回復する。'
+      },
+      potion: {
+        id: 'potion',
+        name: '傷薬',
+        icon: '🧪',
+        color: '#34d399',
+        category: 'heal',
+        desc: '秘伝の調合薬。HPを 75 回復し、状態異常（かなしばり・鈍足）を治す。'
+      },
+      herb: {
+        id: 'herb',
+        name: '薬草',
+        icon: '🌿',
+        color: '#4ade80',
+        category: 'heal',
+        desc: 'ダンジョンに自生する薬草。HPを 35 回復する。'
+      },
+      talisman_fire: {
+        id: 'talisman_fire',
+        name: '炎のお札',
+        icon: '🧧🔥',
+        color: '#f43f5e',
+        category: 'talisman',
+        desc: '周囲の魔物に紅蓮の炎を放ち、大ダメージを与える呪符。'
+      },
+      talisman_lightning: {
+        id: 'talisman_lightning',
+        name: '雷のお札',
+        icon: '🧧⚡',
+        color: '#facc15',
+        category: 'talisman',
+        desc: '広範囲の魔物に雷撃を落とし、ダメージ＋2秒間の痺れを与える呪符。'
+      },
+      talisman_seal: {
+        id: 'talisman_seal',
+        name: '封印のお札',
+        icon: '🧧❄️',
+        color: '#38bdf8',
+        category: 'talisman',
+        desc: '周囲の魔物の動きを 6秒間 完全に封じ込める氷結の呪符。'
+      }
+    };
+
+    const ITEM_DROP_POOL = [
+      'carrot', 'carrot', 'big_carrot', 'rainbow_carrot',
+      'onigiri', 'onigiri', 'herb', 'herb', 'potion',
+      'talisman_fire', 'talisman_lightning', 'talisman_seal'
+    ];
+
+    // ==================== 4. 魔物データベース（全52種・固有AI＆攻撃ルーチン） ====================
+    const ENEMY_DB = [
+      { id: 1,  name: 'スライム',         minF: 1, maxF: 3,  hp: 24,  atk: 7,  spd: 58,  exp: 10,  color: '#38bdf8', shape: 'slime',  ai: 'chase',      attackType: 'melee',    desc: 'プルプルと跳ねながら真っ直ぐ近づいてくる基本の魔物。' },
+      { id: 2,  name: 'こうもり',         minF: 1, maxF: 4,  hp: 20,  atk: 8,  spd: 92,  exp: 12,  color: '#a855f7', shape: 'bat',    ai: 'zigzag',     attackType: 'melee',    desc: '不規則なジグザグ軌道で素早く飛び回る洞窟のこうもり。' },
+      { id: 3,  name: '野犬',             minF: 1, maxF: 4,  hp: 30,  atk: 10, spd: 86,  exp: 15,  color: '#d97706', shape: 'beast',  ai: 'lunge',      attackType: 'dash',     desc: '獲物を見つけると構えてから一気に飛びかかってくる獰猛な犬。' },
+      { id: 4,  name: 'ゾンビ',           minF: 1, maxF: 5,  hp: 46,  atk: 12, spd: 38,  exp: 18,  color: '#4d7c0f', shape: 'human',  ai: 'slow_chase', attackType: 'heavy',    desc: '動きは鈍重だがタフで一撃が重い腐敗したアンデッド。' },
+      { id: 5,  name: '大クモ',           minF: 1, maxF: 5,  hp: 28,  atk: 9,  spd: 72,  exp: 16,  color: '#6366f1', shape: 'spider', ai: 'kiting',     attackType: 'web',      desc: '距離を取りながら移動速度を下げる粘着糸弾を飛ばしてくる。' },
+      { id: 6,  name: 'ポイズンスライム', minF: 2, maxF: 5,  hp: 36,  atk: 11, spd: 62,  exp: 20,  color: '#a3e635', shape: 'slime',  ai: 'chase',      attackType: 'poison',   desc: '毒液を飛ばしてくる緑色のスライム。遠距離からの牽制に注意。' },
+      { id: 7,  name: '吸血こうもり',     minF: 2, maxF: 6,  hp: 32,  atk: 12, spd: 102, exp: 22,  color: '#e11d48', shape: 'bat',    ai: 'zigzag',     attackType: 'drain',    desc: '噛みつくと自身のHPを少し回復する赤い吸血こうもり。' },
+      { id: 8,  name: 'ゴブリン',         minF: 2, maxF: 5,  hp: 38,  atk: 12, spd: 78,  exp: 21,  color: '#22c55e', shape: 'goblin', ai: 'flank',      attackType: 'melee',    desc: '横へ回り込むようにステップしながら斬りかかってくる小鬼。' },
+      { id: 9,  name: 'ゴブリン弓兵',     minF: 2, maxF: 6,  hp: 32,  atk: 11, spd: 64,  exp: 23,  color: '#15803d', shape: 'goblin', ai: 'ranged',     attackType: 'arrow',    desc: '一定距離を保ちつつ矢を射かけてくる後衛ゴブリン。' },
+      { id: 10, name: 'スケルトン',       minF: 3, maxF: 6,  hp: 44,  atk: 14, spd: 74,  exp: 26,  color: '#e2e8f0', shape: 'human',  ai: 'duelist',    attackType: 'melee',    desc: '剣を構えて間合いを測り、鋭く踏み込む骸骨剣士。' },
+      { id: 11, name: '狂犬ハウンド',     minF: 3, maxF: 6,  hp: 45,  atk: 15, spd: 98,  exp: 28,  color: '#b45309', shape: 'beast',  ai: 'lunge',      attackType: 'dash',     desc: '連続で高速突進を仕掛けてくる凶暴化した猟犬。' },
+      { id: 12, name: 'グール',           minF: 3, maxF: 7,  hp: 62,  atk: 16, spd: 48,  exp: 30,  color: '#3f6212', shape: 'human',  ai: 'slow_chase', attackType: 'heavy',    desc: 'ゾンビの上位種。高い耐久力と強烈な引っ掻き攻撃を持つ。' },
+      { id: 13, name: '幽霊',             minF: 3, maxF: 7,  hp: 40,  atk: 15, spd: 68,  exp: 32,  color: '#94a3b8', shape: 'ghost',  ai: 'phase',      attackType: 'orb',      desc: '半透明になって壁をすり抜け、霊魂弾を放つ浮遊霊。' },
+      { id: 14, name: 'インプ',           minF: 4, maxF: 7,  hp: 42,  atk: 15, spd: 88,  exp: 33,  color: '#f43f5e', shape: 'bat',    ai: 'kiting',     attackType: 'fireball', desc: '小悪魔。素早く飛び回りながら小さな火球を撃ち込んでくる。' },
+      { id: 15, name: 'リザードマン',     minF: 4, maxF: 8,  hp: 68,  atk: 18, spd: 76,  exp: 38,  color: '#10b981', shape: 'human',  ai: 'duelist',    attackType: 'spear',    desc: '長槍でリーチの長い突きを繰り出す爬虫類戦士。' },
+      { id: 16, name: 'ストーンゴーレム', minF: 4, maxF: 8,  hp: 95,  atk: 22, spd: 34,  exp: 42,  color: '#78716c', shape: 'ogre',   ai: 'slow_chase', attackType: 'slam',     desc: '岩の巨体で地面を叩きつけ、周囲に衝撃波を発生させる。' },
+      { id: 17, name: '見習い黒魔術師',   minF: 4, maxF: 8,  hp: 48,  atk: 17, spd: 58,  exp: 36,  color: '#7e22ce', shape: 'mage',   ai: 'ranged',     attackType: 'spread',   desc: '3方向に広がる闇の魔弾を詠唱する魔術師。' },
+      { id: 18, name: 'デスサソリ',       minF: 5, maxF: 8,  hp: 58,  atk: 18, spd: 82,  exp: 40,  color: '#c026d3', shape: 'spider', ai: 'flank',      attackType: 'poison',   desc: '素早い横移動と毒針弾で翻弄する巨大サソリ。' },
+      { id: 19, name: 'ポルターガイスト', minF: 5, maxF: 9,  hp: 54,  atk: 19, spd: 80,  exp: 44,  color: '#38bdf8', shape: 'ghost',  ai: 'phase',      attackType: 'spread',   desc: '壁を抜けて奇襲し、全方位へ霊弾をばら撒く悪霊。' },
+      { id: 20, name: 'ヘルハウンド',     minF: 5, maxF: 9,  hp: 66,  atk: 20, spd: 105, exp: 46,  color: '#ea580c', shape: 'beast',  ai: 'lunge',      attackType: 'fire_dash',desc: '炎を纏って突進し、同時に火炎弾を吐き出す地獄の番犬。' },
+      { id: 21, name: 'オーガ',           minF: 6, maxF: 9,  hp: 110, atk: 25, spd: 46,  exp: 52,  color: '#dc2626', shape: 'ogre',   ai: 'chase',      attackType: 'slam',     desc: '巨大な棍棒を振り回し、広範囲に衝撃波を放つ人食い鬼。' },
+      { id: 22, name: 'バンシー',         minF: 6, maxF: 9,  hp: 64,  atk: 21, spd: 74,  exp: 50,  color: '#c084fc', shape: 'ghost',  ai: 'phase',      attackType: 'scream',   desc: '壁をすり抜け、周囲一帯に超音波リングを放つ嘆きの霊。' },
+      { id: 23, name: 'シャドウウルフ',   minF: 6, maxF: 9,  hp: 70,  atk: 22, spd: 112, exp: 54,  color: '#334155', shape: 'beast',  ai: 'flank',      attackType: 'dash',     desc: '影のように高速で背後へ回り込む漆黒の狼。' },
+      { id: 24, name: 'フレイムメイジ',   minF: 7, maxF: 9,  hp: 72,  atk: 24, spd: 62,  exp: 58,  color: '#f97316', shape: 'mage',   ai: 'ranged',     attackType: 'fireball', desc: '高威力の爆炎弾を連射してくる上級炎魔導士。' },
+      { id: 25, name: 'マミーロード',     minF: 7, maxF: 9,  hp: 115, atk: 24, spd: 44,  exp: 60,  color: '#eab308', shape: 'human',  ai: 'slow_chase', attackType: 'orb',      desc: '呪いの包帯を纏った古代の王。接近戦と呪詛弾を併用する。' },
+      { id: 26, name: 'ガーゴイル',       minF: 7, maxF: 9,  hp: 96,  atk: 23, spd: 84,  exp: 62,  color: '#64748b', shape: 'bat',    ai: 'ambush',     attackType: 'dash',     desc: '普段は石像のように動かず、近づくと急襲してくる怪鳥像。' },
+      { id: 27, name: 'レイス',           minF: 8, maxF: 9,  hp: 82,  atk: 25, spd: 78,  exp: 66,  color: '#1e1b4b', shape: 'ghost',  ai: 'phase',      attackType: 'drain',    desc: '生命力を吸い取る闇の死霊。壁越しに接近してくる。' },
+      { id: 28, name: '西洋甲冑の剣士',   minF: 6, maxF: 9,  hp: 105, atk: 24, spd: 76,  exp: 72,  color: '#94a3b8', shape: 'knight', ai: 'duelist',    attackType: 'slashwave',desc: '白銀のフルプレート騎士。間合いを計り鋭い踏み込み斬撃波を放つ強敵。' },
+      { id: 29, name: '重装黒騎士',       minF: 8, maxF: 9,  hp: 135, atk: 27, spd: 72,  exp: 88,  color: '#1e293b', shape: 'knight', ai: 'duelist',    attackType: 'combo',    desc: '漆黒の西洋甲冑を纏う近衛騎士。連続斬撃と衝撃波を操る。' },
+      { id: 30, name: '深淵の魔王騎士（第一形態）', minF: 10, maxF: 10, hp: 460, atk: 28, spd: 84, exp: 300, color: '#be123c', shape: 'boss', ai: 'boss', attackType: 'boss', reflectChance: 0.35, desc: 'B10F「魔王の間」に君臨する迷宮の主。食料盗み・かなしばり・召喚・レーザー・くもの糸・かまいたち反射を操る。' },
+      { id: 31, name: 'ハラペコタヌキ',   minF: 1, maxF: 6,  hp: 34,  atk: 5,  spd: 94,  exp: 22,  color: '#d97706', shape: 'tanuki', ai: 'thief',      attackType: 'steal',    desc: '素早く近づき、持ち物から食料（にんじん・おにぎり）を1つ盗んで猛スピードで逃げ去る。倒せば取り返せる！' },
+      { id: 32, name: '大食いグレムリン', minF: 5, maxF: 9,  hp: 62,  atk: 14, spd: 98,  exp: 46,  color: '#b45309', shape: 'goblin', ai: 'thief',      attackType: 'steal_eat',desc: '上位階層の食料泥棒。盗んだ食料をすぐに食べて自身のHPを回復してしまう厄介者。' },
+      { id: 33, name: '呪縛の魔導士',     minF: 2, maxF: 7,  hp: 44,  atk: 11, spd: 58,  exp: 30,  color: '#9333ea', shape: 'mage',   ai: 'ranged',     attackType: 'bind',     desc: '紫の呪縛弾を放ち、当たった相手を一定時間「かなしばり（行動不能）」状態にする魔導士。' },
+      { id: 34, name: 'メデューサアイ',   minF: 4, maxF: 9,  hp: 56,  atk: 15, spd: 62,  exp: 40,  color: '#a21caf', shape: 'eye',    ai: 'kiting',     attackType: 'bind',     desc: '宙を漂う邪眼の魔物。金縛りの魔眼波を放ち、動きを封じて追撃を狙う。' },
+      { id: 35, name: '召喚のネクロマンサー', minF: 3, maxF: 8, hp: 52, atk: 12, spd: 50, exp: 38,  color: '#4f46e5', shape: 'mage',   ai: 'summoner',   attackType: 'summon',   desc: '後方から黒魔術の陣を描き、スケルトンやゾンビなどの配下を次々と召喚する術師。' },
+      { id: 36, name: '魔界の喚び手',     minF: 6, maxF: 9,  hp: 78,  atk: 18, spd: 56,  exp: 58,  color: '#6d28d9', shape: 'mage',   ai: 'summoner',   attackType: 'summon_hi',desc: '空間転移しながら強力な魔物を召喚する上級召喚士。本体を先に叩くのが定石。' },
+      { id: 37, name: '古代兵器・モノリス', minF: 4, maxF: 9, hp: 92,  atk: 24, spd: 28,  exp: 54,  color: '#eab308', shape: 'monolith',ai: 'turret',    attackType: 'laser',    desc: '古代文明の自律兵器。赤い照準線でロックオンした後、部屋を貫く高出力レーザービームを照射する！' },
+      { id: 38, name: '古代自律砲台・オメガ', minF: 7, maxF: 9, hp: 115, atk: 28, spd: 36,  exp: 76,  color: '#f59e0b', shape: 'monolith',ai: 'turret',    attackType: 'laser_rapid',desc: '黄金に輝く最終防衛兵器。短いチャージから極太の破壊レーザーを連射する超危険兵器。' },
+      { id: 39, name: 'ブンレツスライム', minF: 2, maxF: 7,  hp: 46,  atk: 10, spd: 64,  exp: 20,  color: '#14b8a6', shape: 'slime',  ai: 'chase',      attackType: 'melee',    splitOnHit: true, desc: '一撃で倒しきれず攻撃を受けると、2体に分裂して増殖する特殊なスライム。' },
+      { id: 40, name: '増殖アメーバ',     minF: 5, maxF: 9,  hp: 74,  atk: 15, spd: 68,  exp: 36,  color: '#06b6d4', shape: 'slime',  ai: 'flank',      attackType: 'melee',    splitOnHit: true, desc: '衝撃を受けるたびに細胞分裂を起こして数を増やす不定形生物。高火力技で一気に仕留めよう。' },
+      { id: 41, name: 'サビツキ虫',       minF: 3, maxF: 9,  hp: 48,  atk: 11, spd: 76,  exp: 34,  color: '#84cc16', shape: 'spider', ai: 'flank',      attackType: 'destroy_item', desc: '強酸の顎を持つ甲虫。接近攻撃を受けると、持ち物袋のアイテムを1つ溶かして破壊してしまう！' },
+      // 新規追加モンスター 10種 + ボス第二形態
+      { id: 42, name: '癒やしの司祭',     minF: 2, maxF: 7,  hp: 46,  atk: 10, spd: 54,  exp: 30,  color: '#10b981', shape: 'mage',   ai: 'healer',     attackType: 'heal_ally', desc: '緑の癒やし魔法を唱え、周囲で傷ついた仲間の魔物のHPを回復する支援僧侶。' },
+      { id: 43, name: '精霊の巫女',       minF: 4, maxF: 9,  hp: 62,  atk: 14, spd: 64,  exp: 44,  color: '#34d399', shape: 'mage',   ai: 'healer',     attackType: 'heal_ally_hi', desc: '広範囲に精霊の治癒波動を放ち、周囲の魔物全体を大きく回復させる上位ヒーラー。' },
+      { id: 44, name: '闇の治癒師',       minF: 6, maxF: 9,  hp: 78,  atk: 18, spd: 58,  exp: 56,  color: '#059669', shape: 'mage',   ai: 'healer',     attackType: 'heal_and_orb', desc: '仲間を回復しつつ闇の魔弾でも攻撃してくる厄介な暗黒司祭。最優先で倒そう。' },
+      { id: 45, name: '鏡面の騎士',       minF: 3, maxF: 8,  hp: 68,  atk: 17, spd: 68,  exp: 42,  color: '#38bdf8', shape: 'knight', ai: 'reflector',  attackType: 'melee',    reflectChance: 1.0, desc: '魔法の鏡盾を構えた騎士。必殺技「かまいたち」を正面から跳ね返してくる！近接剣撃で突破しよう。' },
+      { id: 46, name: '魔法反射ゴーレム', minF: 5, maxF: 9,  hp: 112, atk: 22, spd: 38,  exp: 60,  color: '#0284c7', shape: 'ogre',   ai: 'reflector',  attackType: 'slam',     reflectChance: 1.0, desc: '魔力を反射する水晶装甲を持つ巨兵。飛ばした「かまいたち」を倍速で跳ね返してくる。' },
+      { id: 47, name: '虚空の盾使い',     minF: 7, maxF: 9,  hp: 96,  atk: 24, spd: 74,  exp: 70,  color: '#818cf8', shape: 'knight', ai: 'reflector',  attackType: 'slashwave',reflectChance: 1.0, desc: '空間を歪める盾で「かまいたち」を完全反射し、自らも斬撃波を放つ熟練の魔導戦士。' },
+      { id: 48, name: '追尾のウィスプ',   minF: 2, maxF: 7,  hp: 36,  atk: 12, spd: 66,  exp: 28,  color: '#f472b6', shape: 'ghost',  ai: 'kiting',     attackType: 'homing',   desc: 'プレイヤーを執拗に追い続ける自動追尾の魔力弾を放つ浮遊精霊。' },
+      { id: 49, name: '怨念の鬼火',       minF: 4, maxF: 9,  hp: 52,  atk: 16, spd: 76,  exp: 42,  color: '#e879f9', shape: 'ghost',  ai: 'phase',      attackType: 'homing',   desc: '壁をすり抜けながら、カーブを描いて追尾する紫の鬼火弾を放つ怨霊。' },
+      { id: 50, name: '誘導魔導砲台',     minF: 6, maxF: 9,  hp: 88,  atk: 21, spd: 30,  exp: 58,  color: '#c084fc', shape: 'monolith',ai: 'turret',    attackType: 'homing_duo',desc: '2発同時に自動追尾ミサイル魔弾を発射する古代の誘導防衛装置。' },
+      { id: 51, name: '星屑の妖精',       minF: 7, maxF: 9,  hp: 68,  atk: 22, spd: 92,  exp: 64,  color: '#f9a8d4', shape: 'bat',    ai: 'zigzag',     attackType: 'homing_duo',desc: '高速で飛び回りながら追尾する星屑弾を放つ上位の妖精。' },
+      { id: 52, name: '真・混沌の魔王（第二形態）', minF: 10, maxF: 10, hp: 720, atk: 34, spd: 96, exp: 1000, color: '#9333ea', shape: 'boss2', ai: 'boss', attackType: 'boss2', reflectChance: 0.55, desc: 'B10Fの魔王が真の力を解放した第二形態。圧倒的な速度と6種の凶悪な特殊能力すべてを連続で繰り出す！' }
+    ];
+
+    // ==================== 5. ダンジョン生成アルゴリズム（標準・長大回廊・神聖な回復部屋） ====================
+    const TILE_SIZE = 44;
+    const TILE_WALL = 0;
+    const TILE_FLOOR = 1;
+    const TILE_CORRIDOR = 2;
+    const TILE_SANCTUARY = 3;
+
+    class DungeonGenerator {
+      static generate(floorNum) {
+        const isBossFloor = floorNum === 10;
+        const layoutType = isBossFloor
+          ? 'boss'
+          : (Math.random() < 0.42 ? 'long_corridor' : 'rooms');
+
+        const width = layoutType === 'long_corridor' ? 54 : (isBossFloor ? 38 : 48);
+        const height = layoutType === 'long_corridor' ? 54 : (isBossFloor ? 38 : 48);
+
+        const grid = Array.from({ length: height }, () => Array(width).fill(TILE_WALL));
+        const explored = Array.from({ length: height }, () => Array(width).fill(false));
+        const rooms = [];
+        let sanctuaryRoom = null;
+        let fountain = null;
+        let stairs = null;
+        let spawnPoint = { x: 0, y: 0 };
+
+        if (layoutType === 'boss') {
+          // B10F：回復の泉なし・壮麗な「魔王の間」大広間アリーナ
+          const rEntrance = { x: 15, y: 29, w: 8,  h: 5,  type: 'normal' };
+          const rHall     = { x: 7,  y: 5,  w: 24, h: 21, type: 'boss' };
+          rooms.push(rEntrance, rHall);
+
+          this.carveRoom(grid, rEntrance, TILE_FLOOR);
+          this.carveRoom(grid, rHall, TILE_FLOOR);
+          this.carveCorridor(grid, 19, 29, 19, 26);
+
+          sanctuaryRoom = null;
+          fountain = null;
+          spawnPoint = {
+            x: 19 * TILE_SIZE,
+            y: 31.5 * TILE_SIZE
+          };
+          stairs = null;
+        } else if (layoutType === 'long_corridor') {
+          const roomCount = 5 + Math.floor(Math.random() * 2);
+          for (let attempt = 0; attempt < 90 && rooms.length < roomCount; attempt++) {
+            const rw = 5 + Math.floor(Math.random() * 4);
+            const rh = 5 + Math.floor(Math.random() * 4);
+            const rx = 3 + Math.floor(Math.random() * (width - rw - 6));
+            const ry = 3 + Math.floor(Math.random() * (height - rh - 6));
+            const candidate = { x: rx, y: ry, w: rw, h: rh, type: 'normal' };
+            if (!this.overlaps(rooms, candidate, 4)) {
+              rooms.push(candidate);
+            }
+          }
+
+          if (rooms.length < 3) {
+            return this.generate(floorNum);
+          }
+
+          const sanctIdx = rooms.length >= 3 ? 1 : -1;
+          rooms.forEach((r, idx) => {
+            if (idx === sanctIdx) {
+              r.type = 'sanctuary';
+              sanctuaryRoom = r;
+              this.carveRoom(grid, r, TILE_SANCTUARY);
+              fountain = { x: Math.floor(r.x + r.w / 2), y: Math.floor(r.y + r.h / 2) };
+            } else {
+              this.carveRoom(grid, r, TILE_FLOOR);
+            }
+          });
+
+          for (let i = 0; i < rooms.length - 1; i++) {
+            const a = this.roomCenter(rooms[i]);
+            const b = this.roomCenter(rooms[i + 1]);
+            const detourX = Math.max(3, Math.min(width - 4, Math.floor((a.x + b.x) / 2 + (Math.random() - 0.5) * 18)));
+            const detourY = Math.max(3, Math.min(height - 4, Math.floor((a.y + b.y) / 2 + (Math.random() - 0.5) * 18)));
+            this.carveCorridor(grid, a.x, a.y, detourX, a.y);
+            this.carveCorridor(grid, detourX, a.y, detourX, detourY);
+            this.carveCorridor(grid, detourX, detourY, b.x, detourY);
+            this.carveCorridor(grid, b.x, detourY, b.x, b.y);
+          }
+
+          const startCenter = this.roomCenter(rooms[0]);
+          const endCenter = this.roomCenter(rooms[rooms.length - 1]);
+          spawnPoint = { x: (startCenter.x + 0.5) * TILE_SIZE, y: (startCenter.y + 0.5) * TILE_SIZE };
+          stairs = { x: endCenter.x, y: endCenter.y };
+        } else {
+          const roomCount = 7 + Math.floor(Math.random() * 3);
+          for (let attempt = 0; attempt < 120 && rooms.length < roomCount; attempt++) {
+            const rw = 6 + Math.floor(Math.random() * 5);
+            const rh = 6 + Math.floor(Math.random() * 5);
+            const rx = 2 + Math.floor(Math.random() * (width - rw - 4));
+            const ry = 2 + Math.floor(Math.random() * (height - rh - 4));
+            const candidate = { x: rx, y: ry, w: rw, h: rh, type: 'normal' };
+            if (!this.overlaps(rooms, candidate, 2)) {
+              rooms.push(candidate);
+            }
+          }
+
+          if (rooms.length < 3) {
+            return this.generate(floorNum);
+          }
+
+          const sanctIdx = Math.max(1, Math.min(rooms.length - 2, Math.floor(rooms.length / 2)));
+          rooms.forEach((r, idx) => {
+            if (idx === sanctIdx) {
+              r.type = 'sanctuary';
+              sanctuaryRoom = r;
+              this.carveRoom(grid, r, TILE_SANCTUARY);
+              fountain = { x: Math.floor(r.x + r.w / 2), y: Math.floor(r.y + r.h / 2) };
+            } else {
+              this.carveRoom(grid, r, TILE_FLOOR);
+            }
+          });
+
+          for (let i = 0; i < rooms.length - 1; i++) {
+            const a = this.roomCenter(rooms[i]);
+            const b = this.roomCenter(rooms[i + 1]);
+            if (Math.random() < 0.5) {
+              this.carveCorridor(grid, a.x, a.y, b.x, a.y);
+              this.carveCorridor(grid, b.x, a.y, b.x, b.y);
+            } else {
+              this.carveCorridor(grid, a.x, a.y, a.x, b.y);
+              this.carveCorridor(grid, a.x, b.y, b.x, b.y);
+            }
+          }
+
+          const startCenter = this.roomCenter(rooms[0]);
+          const endCenter = this.roomCenter(rooms[rooms.length - 1]);
+          spawnPoint = { x: (startCenter.x + 0.5) * TILE_SIZE, y: (startCenter.y + 0.5) * TILE_SIZE };
+          stairs = { x: endCenter.x, y: endCenter.y };
+        }
+
+        return {
+          floor: floorNum,
+          layoutType,
+          width,
+          height,
+          grid,
+          explored,
+          rooms,
+          sanctuaryRoom,
+          fountain,
+          stairs,
+          spawnPoint
+        };
+      }
+
+      static overlaps(rooms, cand, pad) {
+        return rooms.some(r =>
+          cand.x - pad < r.x + r.w &&
+          cand.x + cand.w + pad > r.x &&
+          cand.y - pad < r.y + r.h &&
+          cand.y + cand.h + pad > r.y
+        );
+      }
+
+      static roomCenter(r) {
+        return {
+          x: Math.floor(r.x + r.w / 2),
+          y: Math.floor(r.y + r.h / 2)
+        };
+      }
+
+      static carveRoom(grid, r, tileType) {
+        for (let y = r.y; y < r.y + r.h; y++) {
+          for (let x = r.x; x < r.x + r.w; x++) {
+            if (grid[y] && grid[y][x] !== undefined) {
+              grid[y][x] = tileType;
+            }
+          }
+        }
+      }
+
+      static carveCorridor(grid, x1, y1, x2, y2) {
+        let cx = x1;
+        let cy = y1;
+        while (cx !== x2) {
+          if (grid[cy]?.[cx] === TILE_WALL) grid[cy][cx] = TILE_CORRIDOR;
+          if (grid[cy + 1]?.[cx] === TILE_WALL) grid[cy + 1][cx] = TILE_CORRIDOR;
+          cx += cx < x2 ? 1 : -1;
+        }
+        while (cy !== y2) {
+          if (grid[cy]?.[cx] === TILE_WALL) grid[cy][cx] = TILE_CORRIDOR;
+          if (grid[cy]?.[cx + 1] === TILE_WALL) grid[cy][cx + 1] = TILE_CORRIDOR;
+          cy += cy < y2 ? 1 : -1;
+        }
+        if (grid[cy]?.[cx] === TILE_WALL) grid[cy][cx] = TILE_CORRIDOR;
+      }
+    }
+
+    // ==================== 6. メインゲームエンジン ====================
+    class UmamimiGame {
+      constructor() {
+        this.canvas = document.getElementById('game-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.minimapCanvas = document.getElementById('minimap-canvas');
+        this.minimapCtx = this.minimapCanvas.getContext('2d');
+
+        this.state = 'title'; // 'title' | 'playing' | 'modal' | 'gameover' | 'victory'
+        this.dungeon = null;
+        this.player = null;
+        this.enemies = [];
+        this.projectiles = [];
+        this.groundItems = [];
+        this.effects = [];
+        this.floatingTexts = [];
+        this.logs = [];
+        this.defeatedCount = 0;
+
+        this.camera = { x: 0, y: 0 };
+        this.screenShake = 0;
+        this.hitStopTimer = 0;
+        this.globalTime = 0;
+
+        this.drawHeroPortrait();
+        this.resizeCanvas();
+        window.addEventListener('resize', () => this.resizeCanvas());
+      }
+
+      resizeCanvas() {
+        if (!this.canvas) return;
+        const container = document.getElementById('canvas-container');
+        const rect = container ? container.getBoundingClientRect() : this.canvas.getBoundingClientRect();
+        const w = Math.max(320, Math.floor(rect.width || window.innerWidth));
+        const h = Math.max(240, Math.floor(rect.height || (window.innerHeight - 96)));
+        this.canvas.width = w;
+        this.canvas.height = h;
+      }
+
+      // 添付画像の少女剣士をタイトル画面ポートレートとして高精細描画
+      drawHeroPortrait() {
+        const c = document.getElementById('hero-portrait-canvas');
+        if (!c) return;
+        const ctx = c.getContext('2d');
+        const w = c.width;
+        const h = c.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.42, 10, w * 0.5, h * 0.5, 160);
+        bgGrad.addColorStop(0, '#312e81');
+        bgGrad.addColorStop(0.6, '#1e1b4b');
+        bgGrad.addColorStop(1, '#090d16');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.25)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(w * 0.5, h * 0.44, 78, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(w * 0.5, h * 0.54);
+
+        // 後ろのロングポニーテール（栗色）
+        ctx.fillStyle = '#5c3324';
+        ctx.beginPath();
+        ctx.moveTo(18, -72);
+        ctx.quadraticCurveTo(75, -75, 86, -15);
+        ctx.quadraticCurveTo(94, 42, 65, 85);
+        ctx.quadraticCurveTo(54, 45, 42, 12);
+        ctx.quadraticCurveTo(32, -30, 14, -55);
+        ctx.closePath();
+        ctx.fill();
+
+        // 馬の尻尾（下部右後ろ）
+        ctx.fillStyle = '#4a2518';
+        ctx.beginPath();
+        ctx.moveTo(16, 28);
+        ctx.quadraticCurveTo(64, 42, 74, 105);
+        ctx.quadraticCurveTo(48, 86, 26, 48);
+        ctx.closePath();
+        ctx.fill();
+
+        // 濃紺＆ワインレッドの和洋折衷マント
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.moveTo(-36, -24);
+        ctx.lineTo(36, -24);
+        ctx.lineTo(62, 34);
+        ctx.lineTo(-56, 34);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // マント裏地（ワインレッド）
+        ctx.fillStyle = '#881337';
+        ctx.beginPath();
+        ctx.moveTo(-32, -10);
+        ctx.lineTo(32, -10);
+        ctx.lineTo(44, 30);
+        ctx.lineTo(-42, 30);
+        ctx.closePath();
+        ctx.fill();
+
+        // プリーツスカート（濃紺＋金縁）
+        ctx.fillStyle = '#172554';
+        ctx.beginPath();
+        ctx.moveTo(-24, 24);
+        ctx.lineTo(24, 24);
+        ctx.lineTo(34, 66);
+        ctx.lineTo(-34, 66);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // 胴体軽鎧（ダークスチール＋金装飾）
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.roundRect(-20, -24, 40, 48, 8);
+        ctx.fill();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // 胸元の赤い組み紐飾り
+        ctx.strokeStyle = '#e11d48';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-18, -14);
+        ctx.quadraticCurveTo(0, -4, 18, -14);
+        ctx.stroke();
+
+        // 肩当て（和風大袖風アーマー・赤い紐付き）
+        [-28, 28].forEach((sx, idx) => {
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath();
+          ctx.roundRect(sx - 12, -26, 24, 28, 5);
+          ctx.fill();
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.strokeStyle = '#f43f5e';
+          ctx.lineWidth = 1.5;
+          for (let r = -18; r <= -6; r += 6) {
+            ctx.beginPath();
+            ctx.moveTo(sx - 9, r);
+            ctx.lineTo(sx + 9, r);
+            ctx.stroke();
+          }
+          if (idx === 1) {
+            ctx.fillStyle = '#e11d48';
+            ctx.beginPath();
+            ctx.arc(16, -68, 5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+
+        // 細身の長剣（左手に携えた銀刀身・金鍔）
+        ctx.save();
+        ctx.translate(-34, 10);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.moveTo(-3, 0);
+        ctx.lineTo(3, 0);
+        ctx.lineTo(2, 92);
+        ctx.lineTo(0, 102);
+        ctx.lineTo(-2, 92);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 11, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#451a03';
+        ctx.fillRect(-2.5, -22, 5, 22);
+        ctx.restore();
+
+        // 頭部＆顔
+        ctx.fillStyle = '#ffedd5';
+        ctx.beginPath();
+        ctx.arc(0, -48, 22, 0, Math.PI * 2);
+        ctx.fill();
+
+        // ピンと立ったウマ耳（左右）
+        [[-14, -66, -0.25], [14, -66, 0.25]].forEach(([ex, ey, rot]) => {
+          ctx.save();
+          ctx.translate(ex, ey);
+          ctx.rotate(rot);
+          ctx.fillStyle = '#6b3e2e';
+          ctx.beginPath();
+          ctx.moveTo(-6, 4);
+          ctx.quadraticCurveTo(-7, -18, 0, -24);
+          ctx.quadraticCurveTo(7, -18, 6, 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#fed7aa';
+          ctx.beginPath();
+          ctx.moveTo(-3, 1);
+          ctx.quadraticCurveTo(-3, -12, 0, -17);
+          ctx.quadraticCurveTo(3, -12, 3, 1);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // 前髪＆アホ毛（栗色）
+        ctx.fillStyle = '#6b3e2e';
+        ctx.beginPath();
+        ctx.arc(0, -52, 23, Math.PI * 0.95, Math.PI * 2.05);
+        ctx.lineTo(20, -36);
+        ctx.lineTo(10, -45);
+        ctx.lineTo(2, -35);
+        ctx.lineTo(-6, -45);
+        ctx.lineTo(-16, -35);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#6b3e2e';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -74);
+        ctx.quadraticCurveTo(6, -84, 12, -77);
+        ctx.stroke();
+
+        // 瞳（琥珀ブラウン）
+        [-8, 8].forEach(px => {
+          ctx.fillStyle = '#78350f';
+          ctx.beginPath();
+          ctx.ellipse(px, -45, 3.3, 4.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(px - 1, -46.5, 1.3, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // 微笑み口元
+        ctx.strokeStyle = '#be123c';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, -37, 3.5, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      startNewGame() {
+        sound.ensureContext();
+        this.defeatedCount = 0;
+        this.logs = [];
+        this.player = {
+          x: 0,
+          y: 0,
+          radius: 14,
+          facingX: 0,
+          facingY: 1,
+          facingAngle: Math.PI / 2,
+          hp: 120,
+          maxHp: 120,
+          sp: 100,
+          maxSp: 100,
+          hunger: 100,
+          maxHunger: 100,
+          level: 1,
+          exp: 0,
+          nextExp: 35,
+          baseAtk: 16,
+          attackCooldown: 0,
+          attackSwingTimer: 0,
+          specialCooldown: 0,
+          dashTimer: 0,
+          dashCooldown: 0,
+          invulnTimer: 0,
+          atkBuffTimer: 0,
+          hasteBuffTimer: 0,
+          slowDebuffTimer: 0,
+          bindDebuffTimer: 0,
+          walkAnim: 0,
+          selectedSlotIndex: 0,
+          inventory: [
+            { typeId: 'carrot', count: 2 },
+            { typeId: 'onigiri', count: 1 },
+            { typeId: 'herb', count: 2 },
+            { typeId: 'talisman_fire', count: 1 }
+          ],
+          quickSlots: ['carrot', 'onigiri', 'herb', 'talisman_fire', null]
+        };
+
+        document.getElementById('title-screen').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+        this.resizeCanvas();
+        this.enterFloor(1);
+        this.state = 'playing';
+        this.addLog('不思議なウマミミ見参！迷宮B1Fへ足を踏み入れた。', '#fde047');
+        this.updateHUD();
+        this.renderQuickSlots();
+      }
+
+      enterFloor(floorNum) {
+        this.dungeon = DungeonGenerator.generate(floorNum);
+        this.player.x = this.dungeon.spawnPoint.x;
+        this.player.y = this.dungeon.spawnPoint.y;
+        this.enemies = [];
+        this.projectiles = [];
+        this.groundItems = [];
+        this.effects = [];
+        this.floatingTexts = [];
+
+        const typeLabel = document.getElementById('room-type-label');
+        if (floorNum === 10) {
+          typeLabel.textContent = '👑 決戦・魔王の間（大広間）';
+          this.addLog('⚠️ B10F「魔王の間」に到達！回復の泉はない…深淵の魔王騎士が待ち構える！', '#f43f5e');
+          const bossSpec = ENEMY_DB.find(e => e.id === 30);
+          if (bossSpec) {
+            this.spawnEnemy(bossSpec, 19 * TILE_SIZE, 10 * TILE_SIZE);
+          }
+          // 大広間の入り口付近に決戦用の支援アイテム配置
+          this.spawnGroundItem('rainbow_carrot', 16.5 * TILE_SIZE, 30.5 * TILE_SIZE);
+          this.spawnGroundItem('potion', 21.5 * TILE_SIZE, 30.5 * TILE_SIZE);
+        } else {
+          typeLabel.textContent = this.dungeon.layoutType === 'long_corridor'
+            ? '🌀 長大回廊・迷宮型'
+            : '🏛️ 部屋と通路・標準型';
+
+          if (this.dungeon.sanctuaryRoom) {
+            this.addLog('✨ この階にはモンスターが侵入できない「神聖な回復の泉」があるようだ。', '#7dd3fc');
+          }
+
+          const candidates = ENEMY_DB.filter(e => e.id !== 30 && e.id !== 52 && floorNum >= e.minF && floorNum <= e.maxF);
+          const enemyCount = 9 + floorNum * 2;
+          for (let i = 0; i < enemyCount; i++) {
+            const pos = this.findRandomFloorTile(true);
+            if (pos) {
+              const spec = candidates[Math.floor(Math.random() * candidates.length)] || ENEMY_DB[0];
+              this.spawnEnemy(spec, pos.x, pos.y);
+            }
+          }
+
+          const itemCount = 5 + Math.floor(Math.random() * 4);
+          for (let i = 0; i < itemCount; i++) {
+            const pos = this.findRandomFloorTile(false);
+            if (pos) {
+              const itemKey = ITEM_DROP_POOL[Math.floor(Math.random() * ITEM_DROP_POOL.length)];
+              this.spawnGroundItem(itemKey, pos.x, pos.y);
+            }
+          }
+        }
+
+        this.revealAroundPlayer();
+        this.updateHUD();
+      }
+
+      findRandomFloorTile(avoidPlayerStart = true) {
+        for (let tries = 0; tries < 200; tries++) {
+          const tx = Math.floor(Math.random() * this.dungeon.width);
+          const ty = Math.floor(Math.random() * this.dungeon.height);
+          const tile = this.dungeon.grid[ty]?.[tx];
+          if (tile === TILE_FLOOR || tile === TILE_CORRIDOR) {
+            const wx = (tx + 0.5) * TILE_SIZE;
+            const wy = (ty + 0.5) * TILE_SIZE;
+            if (avoidPlayerStart && Math.hypot(wx - this.player.x, wy - this.player.y) < TILE_SIZE * 5) {
+              continue;
+            }
+            return { x: wx, y: wy };
+          }
+        }
+        return null;
+      }
+
+      spawnEnemy(spec, x, y, customHp = null) {
+        const floorScale = spec.id === 30 || spec.id === 52 ? 1.0 : 1 + (this.dungeon.floor - 1) * 0.08;
+        const maxHpVal = customHp !== null ? customHp : Math.round(spec.hp * floorScale);
+        this.enemies.push({
+          uid: Math.random().toString(36).slice(2),
+          specId: spec.id,
+          name: spec.name,
+          shape: spec.shape,
+          color: spec.color,
+          ai: spec.ai,
+          attackType: spec.attackType,
+          splitOnHit: !!spec.splitOnHit,
+          reflectChance: spec.reflectChance || 0,
+          hp: maxHpVal,
+          maxHp: maxHpVal,
+          atk: Math.round(spec.atk * floorScale),
+          spd: spec.spd,
+          exp: spec.exp,
+          x,
+          y,
+          radius: spec.id === 52 ? 28 : (spec.id === 30 ? 24 : (spec.shape === 'ogre' || spec.shape === 'knight' || spec.shape === 'monolith' ? 16 : 13)),
+          facingAngle: Math.PI / 2,
+          aiTimer: Math.random() * 1.5,
+          attackCooldown: 0.6 + Math.random() * 0.8,
+          state: 'idle',
+          windupTimer: 0,
+          laserAngle: 0,
+          stolenItem: null,
+          summonCount: 0,
+          dashVx: 0,
+          dashVy: 0,
+          dashTimer: 0,
+          frozenTimer: 0,
+          hitFlashTimer: 0,
+          phaseAlpha: 1.0,
+          bossPhase: spec.id === 52 ? 2 : 1
+        });
+      }
+
+      spawnGroundItem(typeId, x, y) {
+        this.groundItems.push({
+          uid: Math.random().toString(36).slice(2),
+          typeId,
+          x,
+          y,
+          bobOffset: Math.random() * Math.PI * 2
+        });
+      }
+
+      revealAroundPlayer() {
+        if (!this.dungeon || !this.player) return;
+        const ptx = Math.floor(this.player.x / TILE_SIZE);
+        const pty = Math.floor(this.player.y / TILE_SIZE);
+        const r = 6;
+        for (let dy = -r; dy <= r; dy++) {
+          for (let dx = -r; dx <= r; dx++) {
+            const nx = ptx + dx;
+            const ny = pty + dy;
+            if (this.dungeon.explored[ny]?.[nx] !== undefined) {
+              this.dungeon.explored[ny][nx] = true;
+            }
+          }
+        }
+      }
+
+      // ==================== プレイヤー操作＆アクション ====================
+      triggerSwordAttack() {
+        if (!this.player) return;
+        if (this.player.bindDebuffTimer > 0) {
+          this.addLog('かなしばり状態で体が動かない！', '#c084fc');
+          return;
+        }
+        if (this.player.attackCooldown > 0) return;
+        const hasteMult = this.player.hasteBuffTimer > 0 ? 0.65 : 1.0;
+        this.player.attackCooldown = 0.28 * hasteMult;
+        this.player.attackSwingTimer = 0.18;
+        sound.seSword();
+
+        const reach = 58;
+        const arcHalf = Math.PI * 0.55;
+        const atkPower = this.getPlayerAttackPower();
+
+        this.effects.push({
+          type: 'slash',
+          x: this.player.x,
+          y: this.player.y,
+          angle: this.player.facingAngle,
+          radius: reach,
+          life: 0.18,
+          maxLife: 0.18,
+          color: '#fef08a'
+        });
+
+        let hitAny = false;
+        for (let i = this.enemies.length - 1; i >= 0; i--) {
+          const e = this.enemies[i];
+          const dist = Math.hypot(e.x - this.player.x, e.y - this.player.y);
+          if (dist <= reach + e.radius) {
+            const angToEnemy = Math.atan2(e.y - this.player.y, e.x - this.player.x);
+            const diff = this.normalizeAngle(angToEnemy - this.player.facingAngle);
+            if (Math.abs(diff) <= arcHalf || dist < e.radius + 18) {
+              this.damageEnemy(e, atkPower, angToEnemy, 180);
+              hitAny = true;
+            }
+          }
+        }
+        if (hitAny) {
+          this.hitStopTimer = 0.025;
+        }
+      }
+
+      triggerKamaitachi() {
+        if (!this.player) return;
+        if (this.player.bindDebuffTimer > 0) {
+          this.addLog('かなしばり状態で技が出せない！', '#c084fc');
+          return;
+        }
+        const cost = 25;
+        if (this.player.specialCooldown > 0) return;
+        if (this.player.sp < cost) {
+          this.addLog('技力が足りない！（必要技力: 25）', '#94a3b8');
+          return;
+        }
+
+        this.player.sp -= cost;
+        this.player.specialCooldown = 0.55;
+        this.player.attackSwingTimer = 0.22;
+        sound.seKamaitachi();
+
+        const speed = 460;
+        const dmg = Math.round(this.getPlayerAttackPower() * 1.45);
+        this.projectiles.push({
+          owner: 'player',
+          kind: 'kamaitachi',
+          x: this.player.x + Math.cos(this.player.facingAngle) * 20,
+          y: this.player.y + Math.sin(this.player.facingAngle) * 20,
+          vx: Math.cos(this.player.facingAngle) * speed,
+          vy: Math.sin(this.player.facingAngle) * speed,
+          angle: this.player.facingAngle,
+          radius: 24,
+          damage: dmg,
+          pierce: 3,
+          hitIds: new Set(),
+          life: 0.95,
+          color: '#38bdf8'
+        });
+
+        this.addLog('🌪️ 必殺技「かまいたち」を放った！', '#38bdf8');
+        this.updateHUD();
+      }
+
+      triggerDash() {
+        if (!this.player || this.player.bindDebuffTimer > 0) return;
+        if (this.player.dashCooldown > 0 || this.player.sp < 10) return;
+        this.player.sp -= 10;
+        this.player.dashTimer = 0.16;
+        this.player.dashCooldown = 0.55;
+        this.player.invulnTimer = Math.max(this.player.invulnTimer, 0.22);
+        sound.playNoise(0.08, 0.12, 1400);
+        this.updateHUD();
+      }
+
+      triggerInteract() {
+        if (!this.player || !this.dungeon) return;
+
+        // 1. 足元のアイテム拾得
+        for (let i = this.groundItems.length - 1; i >= 0; i--) {
+          const gi = this.groundItems[i];
+          if (Math.hypot(gi.x - this.player.x, gi.y - this.player.y) < 36) {
+            this.addItemToInventory(gi.typeId, 1);
+            this.groundItems.splice(i, 1);
+            sound.sePickup();
+            return;
+          }
+        }
+
+        // 2. 神聖な部屋の「回復の泉」
+        if (this.dungeon.fountain) {
+          const fx = (this.dungeon.fountain.x + 0.5) * TILE_SIZE;
+          const fy = (this.dungeon.fountain.y + 0.5) * TILE_SIZE;
+          if (Math.hypot(fx - this.player.x, fy - this.player.y) < 48) {
+            this.player.hp = this.player.maxHp;
+            this.player.sp = this.player.maxSp;
+            this.player.slowDebuffTimer = 0;
+            this.player.bindDebuffTimer = 0;
+            sound.seHeal();
+            this.effects.push({
+              type: 'ring',
+              x: fx,
+              y: fy,
+              radius: 56,
+              life: 0.45,
+              maxLife: 0.45,
+              color: '#38bdf8'
+            });
+            this.addFloatingText(this.player.x, this.player.y - 24, 'HP・技力 全回復！', '#7dd3fc', 16);
+            this.addLog('⛲ 神聖な泉の清らかな水を浴び、HPと技力が全回復した！', '#7dd3fc');
+            this.updateHUD();
+            return;
+          }
+        }
+
+        // 3. 次の階への階段
+        if (this.dungeon.stairs) {
+          const sx = (this.dungeon.stairs.x + 0.5) * TILE_SIZE;
+          const sy = (this.dungeon.stairs.y + 0.5) * TILE_SIZE;
+          if (Math.hypot(sx - this.player.x, sy - this.player.y) < 42) {
+            sound.seStairs();
+            const nextF = this.dungeon.floor + 1;
+            this.addLog(`🪜 階段を降りて B${nextF}F へ進んだ！`, '#fbbf24');
+            this.enterFloor(nextF);
+            return;
+          }
+        }
+      }
+
+      cycleQuickSlot(dir) {
+        if (!this.player) return;
+        const len = this.player.quickSlots.length;
+        this.player.selectedSlotIndex = ((this.player.selectedSlotIndex ?? 0) + dir + len) % len;
+        sound.playTone(540, 'sine', 0.05, 0.08);
+        this.renderQuickSlots();
+      }
+
+      useSelectedQuickItem() {
+        if (!this.player) return;
+        const idx = this.player.selectedSlotIndex ?? 0;
+        const typeId = this.player.quickSlots[idx];
+        if (typeId) {
+          this.useItem(typeId);
+        } else {
+          const first = this.player.inventory[0];
+          if (first) this.useItem(first.typeId);
+          else this.addLog('使えるアイテムを持っていない！', '#94a3b8');
+        }
+      }
+
+      getPlayerAttackPower() {
+        const base = this.player.baseAtk + (this.player.level - 1) * 4;
+        return this.player.atkBuffTimer > 0 ? Math.round(base * 1.45) : base;
+      }
+
+      addItemToInventory(typeId, count = 1) {
+        const spec = ITEM_TYPES[typeId];
+        if (!spec) return;
+        const existing = this.player.inventory.find(it => it.typeId === typeId);
+        if (existing) {
+          existing.count += count;
+        } else {
+          this.player.inventory.push({ typeId, count });
+        }
+
+        if (!this.player.quickSlots.includes(typeId)) {
+          const emptyIdx = this.player.quickSlots.indexOf(null);
+          if (emptyIdx !== -1) {
+            this.player.quickSlots[emptyIdx] = typeId;
+          }
+        }
+
+        this.addLog(`${spec.icon} 「${spec.name}」を手に入れた！`, '#fde047');
+        this.renderQuickSlots();
+      }
+
+      useItem(typeId) {
+        if (!this.player) return;
+        const idx = this.player.inventory.findIndex(it => it.typeId === typeId);
+        if (idx === -1) return;
+        const spec = ITEM_TYPES[typeId];
+        if (!spec) return;
+
+        switch (typeId) {
+          case 'carrot':
+            this.player.hunger = Math.min(this.player.maxHunger, this.player.hunger + 30);
+            sound.seEat();
+            this.addFloatingText(this.player.x, this.player.y - 20, '満腹 +30%', '#fb923c');
+            this.addLog('🥕 にんじんをかじった！満腹度が 30% 回復した。', '#fdba74');
+            break;
+          case 'big_carrot':
+            this.player.hunger = Math.min(this.player.maxHunger, this.player.hunger + 65);
+            this.player.sp = Math.min(this.player.maxSp, this.player.sp + 25);
+            sound.seEat();
+            this.addFloatingText(this.player.x, this.player.y - 20, '満腹+65% 技力+25', '#fb923c');
+            this.addLog('🥕✨ 大きいにんじんを食べた！満腹度と技力が大きく回復！', '#fdba74');
+            break;
+          case 'rainbow_carrot':
+            this.player.hunger = this.player.maxHunger;
+            this.player.hp = Math.min(this.player.maxHp, this.player.hp + 80);
+            sound.seHeal();
+            this.addFloatingText(this.player.x, this.player.y - 24, '満腹全快＆HP+80！', '#f0abfc');
+            this.addLog('🌈🥕 にじいろにんじんを食べた！満腹度が全回復し、HPが 80 回復した！', '#f0abfc');
+            break;
+          case 'onigiri':
+            this.player.hunger = Math.min(this.player.maxHunger, this.player.hunger + 50);
+            sound.seEat();
+            this.addFloatingText(this.player.x, this.player.y - 20, '満腹 +50%', '#f8fafc');
+            this.addLog('🍙 おにぎりを頬張った！満腹度が 50% 回復した。', '#e2e8f0');
+            break;
+          case 'potion':
+            this.player.hp = Math.min(this.player.maxHp, this.player.hp + 75);
+            this.player.slowDebuffTimer = 0;
+            this.player.bindDebuffTimer = 0;
+            sound.seHeal();
+            this.addFloatingText(this.player.x, this.player.y - 20, 'HP +75', '#34d399');
+            this.addLog('🧪 傷薬を飲んだ！HPが 75 回復し、状態異常が治った。', '#6ee7b7');
+            break;
+          case 'herb':
+            this.player.hp = Math.min(this.player.maxHp, this.player.hp + 35);
+            sound.seHeal();
+            this.addFloatingText(this.player.x, this.player.y - 20, 'HP +35', '#4ade80');
+            this.addLog('🌿 薬草を使った！HPが 35 回復した。', '#86efac');
+            break;
+          case 'talisman_fire':
+            sound.seKamaitachi();
+            this.effects.push({ type: 'ring', x: this.player.x, y: this.player.y, radius: 140, life: 0.35, maxLife: 0.35, color: '#f43f5e' });
+            for (let i = this.enemies.length - 1; i >= 0; i--) {
+              const e = this.enemies[i];
+              if (Math.hypot(e.x - this.player.x, e.y - this.player.y) <= 150) {
+                this.damageEnemy(e, 65 + this.player.level * 8, Math.atan2(e.y - this.player.y, e.x - this.player.x), 220);
+              }
+            }
+            this.addLog('🧧🔥 炎のお札を解き放ち、周囲の魔物を焼き払った！', '#fda4af');
+            break;
+          case 'talisman_lightning':
+            sound.seKamaitachi();
+            this.screenShake = 8;
+            for (let i = this.enemies.length - 1; i >= 0; i--) {
+              const e = this.enemies[i];
+              if (Math.hypot(e.x - this.player.x, e.y - this.player.y) <= 280) {
+                this.effects.push({ type: 'lightning', x: e.x, y: e.y, life: 0.3, maxLife: 0.3, color: '#facc15' });
+                e.frozenTimer = Math.max(e.frozenTimer, 2.0);
+                this.damageEnemy(e, 55 + this.player.level * 7, 0, 0);
+              }
+            }
+            this.addLog('🧧⚡ 雷のお札で周囲の魔物に落雷を落とした！', '#fef08a');
+            break;
+          case 'talisman_seal':
+            sound.seHeal();
+            this.effects.push({ type: 'ring', x: this.player.x, y: this.player.y, radius: 180, life: 0.4, maxLife: 0.4, color: '#38bdf8' });
+            this.enemies.forEach(e => {
+              if (Math.hypot(e.x - this.player.x, e.y - this.player.y) <= 210) {
+                e.frozenTimer = 6.0;
+                this.addFloatingText(e.x, e.y - 18, '封印！', '#38bdf8');
+              }
+            });
+            this.addLog('🧧❄️ 封印のお札で周囲の魔物の動きを6秒間封じた！', '#7dd3fc');
+            break;
+        }
+
+        this.player.inventory[idx].count--;
+        if (this.player.inventory[idx].count <= 0) {
+          this.player.inventory.splice(idx, 1);
+          this.player.quickSlots = this.player.quickSlots.map(s => s === typeId ? null : s);
+        }
+
+        this.updateHUD();
+        this.renderQuickSlots();
+        if (this.state === 'modal' && activeModalType === 'inventory') {
+          openInventoryModal(true);
+        }
+      }
+
+      // ==================== 戦闘・ダメージ処理 ====================
+      damageEnemy(enemy, rawDmg, knockAngle, knockForce) {
+        const dmg = Math.max(1, Math.round(rawDmg * (0.9 + Math.random() * 0.2)));
+        enemy.hp -= dmg;
+        enemy.hitFlashTimer = 0.12;
+        sound.seHit();
+
+        if (knockForce > 0 && enemy.specId !== 30 && enemy.specId !== 26 && enemy.shape !== 'monolith') {
+          this.tryMoveEntity(enemy, Math.cos(knockAngle) * (knockForce * 0.12), Math.sin(knockAngle) * (knockForce * 0.12), enemy.ai === 'phase');
+        }
+
+        this.addFloatingText(enemy.x, enemy.y - enemy.radius - 6, `-${dmg}`, '#fef08a', 15);
+
+        // 攻撃すると分裂する敵
+        if (enemy.hp > 0 && enemy.splitOnHit && enemy.hp >= 12 && this.enemies.length < 35) {
+          const halfHp = Math.max(8, Math.floor(enemy.hp * 0.55));
+          enemy.hp = halfHp;
+          enemy.maxHp = Math.max(halfHp, Math.floor(enemy.maxHp * 0.65));
+          enemy.splitOnHit = Math.random() < 0.45;
+          const spec = ENEMY_DB.find(s => s.id === enemy.specId);
+          if (spec) {
+            const offsetAng = knockAngle + (Math.random() < 0.5 ? 1.2 : -1.2);
+            const sx = enemy.x + Math.cos(offsetAng) * 22;
+            const sy = enemy.y + Math.sin(offsetAng) * 22;
+            const spawnX = this.isWalkablePoint(sx, sy, 12) ? sx : enemy.x;
+            const spawnY = this.isWalkablePoint(sx, sy, 12) ? sy : enemy.y;
+            this.spawnEnemy(spec, spawnX, spawnY, halfHp);
+            const clone = this.enemies[this.enemies.length - 1];
+            clone.splitOnHit = false;
+            sound.seSplit();
+            this.addFloatingText(enemy.x, enemy.y - 26, '分裂した！', '#2dd4bf', 14);
+            this.addLog(`${enemy.name}が衝撃で2体に分裂した！`, '#2dd4bf');
+          }
+        }
+
+        if (enemy.hp <= 0) {
+          this.onEnemyDefeated(enemy);
+        }
+      }
+
+      onEnemyDefeated(enemy) {
+        this.defeatedCount++;
+        this.player.exp += enemy.exp;
+        this.addLog(`${enemy.name}を倒した！（経験値 +${enemy.exp}）`, '#cbd5e1');
+
+        if (enemy.stolenItem) {
+          this.spawnGroundItem(enemy.stolenItem, enemy.x, enemy.y);
+          const stolenSpec = ITEM_TYPES[enemy.stolenItem];
+          this.addLog(`盗まれていた ${stolenSpec ? stolenSpec.name : '食料'} を取り返した！`, '#fde047');
+          enemy.stolenItem = null;
+        }
+
+        while (this.player.exp >= this.player.nextExp) {
+          this.player.exp -= this.player.nextExp;
+          this.player.level++;
+          this.player.nextExp = Math.round(this.player.nextExp * 1.38);
+          this.player.maxHp += 18;
+          this.player.hp = Math.min(this.player.maxHp, this.player.hp + 35);
+          this.player.maxSp += 10;
+          this.player.sp = this.player.maxSp;
+          sound.seHeal();
+          this.addFloatingText(this.player.x, this.player.y - 32, `LEVEL UP! Lv.${this.player.level}`, '#fde047', 18);
+          this.addLog(`🎉 レベルアップ！ Lv.${this.player.level} になった！`, '#fde047');
+        }
+
+        if (Math.random() < 0.24 && enemy.specId !== 30) {
+          const dropKey = ITEM_DROP_POOL[Math.floor(Math.random() * ITEM_DROP_POOL.length)];
+          this.spawnGroundItem(dropKey, enemy.x, enemy.y);
+        }
+
+        this.enemies = this.enemies.filter(e => e.uid !== enemy.uid);
+
+        // B10F ボス第一形態撃破 → 第二形態「真・混沌の魔王」へ変身！
+        if (enemy.specId === 30) {
+          this.transformBossToSecondForm(enemy);
+          return;
+        }
+
+        if (enemy.specId === 52) {
+          sound.seBossDefeat();
+          this.showResultScreen(true);
+        }
+        this.updateHUD();
+      }
+
+      transformBossToSecondForm(oldBoss) {
+        const phase2Spec = ENEMY_DB.find(e => e.id === 52);
+        if (!phase2Spec) {
+          sound.seBossDefeat();
+          this.showResultScreen(true);
+          return;
+        }
+        sound.seBossTransform();
+        this.screenShake = 18;
+        this.hitStopTimer = 0.08;
+        this.effects.push({
+          type: 'ring',
+          x: oldBoss.x,
+          y: oldBoss.y,
+          radius: 190,
+          life: 0.65,
+          maxLife: 0.65,
+          color: '#c084fc'
+        });
+        this.effects.push({
+          type: 'lightning',
+          x: oldBoss.x,
+          y: oldBoss.y,
+          life: 0.5,
+          maxLife: 0.5,
+          color: '#f43f5e'
+        });
+        this.spawnEnemy(phase2Spec, oldBoss.x, oldBoss.y);
+        const newBoss = this.enemies[this.enemies.length - 1];
+        if (oldBoss.stolenItem) {
+          newBoss.stolenItem = oldBoss.stolenItem;
+        }
+        this.addFloatingText(oldBoss.x, oldBoss.y - 36, '第二形態覚醒！！', '#f0abfc', 20);
+        this.addLog('🔥 魔王が闇の魔力を解放した！第二形態「真・混沌の魔王」へと変身！！', '#f0abfc');
+        this.updateHUD();
+      }
+
+      damagePlayer(rawDmg, sourceName = '魔物', debuff = null) {
+        if (this.player.invulnTimer > 0 || this.state !== 'playing') return;
+
+        const defense = Math.floor(this.player.level * 1.2);
+        const dmg = Math.max(1, rawDmg - defense);
+        this.player.hp = Math.max(0, this.player.hp - dmg);
+        this.player.invulnTimer = 0.65;
+        this.screenShake = 6;
+        sound.seDamage();
+
+        this.addFloatingText(this.player.x, this.player.y - 22, `-${dmg}`, '#f43f5e', 16);
+        this.addLog(`${sourceName}から ${dmg} のダメージを受けた！`, '#fda4af');
+
+        if (debuff === 'slow') {
+          this.player.slowDebuffTimer = 3.5;
+          this.addLog('糸が絡みつき移動速度が下がった！', '#c084fc');
+        } else if (debuff === 'bind') {
+          this.player.bindDebuffTimer = 2.4;
+          sound.seBind();
+          this.addFloatingText(this.player.x, this.player.y - 38, 'かなしばり！', '#d8b4fe', 17);
+          this.addLog('呪縛の魔法で「かなしばり」状態になり動けない！', '#d8b4fe');
+        }
+
+        this.updateHUD();
+
+        if (this.player.hp <= 0) {
+          this.showResultScreen(false);
+        }
+      }
+
+      // ==================== 毎フレーム更新ループ ====================
+      update(dt) {
+        this.globalTime += dt;
+        input.pollGamepad(dt);
+
+        if (this.state === 'modal') {
+          handleModalGamepadNavigation();
+          input.endFrame();
+          return;
+        }
+
+        if (this.state !== 'playing') {
+          input.endFrame();
+          return;
+        }
+
+        if (this.hitStopTimer > 0) {
+          this.hitStopTimer -= dt;
+          input.endFrame();
+          return;
+        }
+
+        if (this.screenShake > 0) {
+          this.screenShake = Math.max(0, this.screenShake - dt * 28);
+        }
+
+        this.player.attackCooldown = Math.max(0, this.player.attackCooldown - dt);
+        this.player.attackSwingTimer = Math.max(0, this.player.attackSwingTimer - dt);
+        this.player.specialCooldown = Math.max(0, this.player.specialCooldown - dt);
+        this.player.dashCooldown = Math.max(0, this.player.dashCooldown - dt);
+        this.player.invulnTimer = Math.max(0, this.player.invulnTimer - dt);
+        this.player.atkBuffTimer = Math.max(0, this.player.atkBuffTimer - dt);
+        this.player.hasteBuffTimer = Math.max(0, this.player.hasteBuffTimer - dt);
+        this.player.slowDebuffTimer = Math.max(0, this.player.slowDebuffTimer - dt);
+        this.player.bindDebuffTimer = Math.max(0, (this.player.bindDebuffTimer || 0) - dt);
+
+        const spRegen = this.player.hasteBuffTimer > 0 ? 18 : 9;
+        this.player.sp = Math.min(this.player.maxSp, this.player.sp + spRegen * dt);
+
+        if (this.player.hunger > 0) {
+          this.player.hunger = Math.max(0, this.player.hunger - dt * 0.65);
+        } else {
+          this.player.hp = Math.max(0, this.player.hp - dt * 2.2);
+          if (this.player.hp <= 0) {
+            this.showResultScreen(false);
+            return;
+          }
+        }
+
+        const mv = input.getMoveVector();
+        let moveSpd = 168;
+        if (this.player.hasteBuffTimer > 0) moveSpd *= 1.35;
+        if (this.player.slowDebuffTimer > 0) moveSpd *= 0.55;
+
+        if (this.player.bindDebuffTimer <= 0) {
+          if (this.player.dashTimer > 0) {
+            this.player.dashTimer -= dt;
+            const dashSpd = 430;
+            this.tryMoveEntity(this.player, Math.cos(this.player.facingAngle) * dashSpd * dt, Math.sin(this.player.facingAngle) * dashSpd * dt, false);
+          } else if (Math.hypot(mv.dx, mv.dy) > 0.05) {
+            this.player.facingX = mv.dx;
+            this.player.facingY = mv.dy;
+            this.player.facingAngle = Math.atan2(mv.dy, mv.dx);
+            this.player.walkAnim += dt * 11;
+            this.tryMoveEntity(this.player, mv.dx * moveSpd * dt, mv.dy * moveSpd * dt, false);
+            this.revealAroundPlayer();
+          }
+        }
+
+        if (input.isActionJustPressed('attack')) this.triggerSwordAttack();
+        if (input.isActionJustPressed('special')) this.triggerKamaitachi();
+        if (input.isActionJustPressed('dash')) this.triggerDash();
+        if (input.isActionJustPressed('interact')) this.triggerInteract();
+        if (input.isActionJustPressed('itemPrev')) this.cycleQuickSlot(-1);
+        if (input.isActionJustPressed('itemNext')) this.cycleQuickSlot(1);
+        if (input.isActionJustPressed('useItem')) this.useSelectedQuickItem();
+        if (input.isActionJustPressed('menu')) openInventoryModal();
+
+        for (let s = 0; s < 5; s++) {
+          if (input.keysJustPressed.has(`Digit${s + 1}`)) {
+            this.player.selectedSlotIndex = s;
+            this.renderQuickSlots();
+            const itemKey = this.player.quickSlots[s];
+            if (itemKey) this.useItem(itemKey);
+          }
+        }
+
+        this.updateInteractPrompt();
+        this.updateEnemies(dt);
+        this.updateProjectiles(dt);
+        this.updateEffects(dt);
+
+        this.camera.x = this.player.x - this.canvas.width / 2;
+        this.camera.y = this.player.y - this.canvas.height / 2;
+
+        if (Math.floor(this.globalTime * 10) !== Math.floor((this.globalTime - dt) * 10)) {
+          this.updateHUD();
+        }
+
+        input.endFrame();
+      }
+
+      updateInteractPrompt() {
+        const prompt = document.getElementById('interact-prompt');
+        if (!prompt || !this.dungeon) return;
+
+        let text = null;
+        for (const gi of this.groundItems) {
+          if (Math.hypot(gi.x - this.player.x, gi.y - this.player.y) < 36) {
+            const spec = ITEM_TYPES[gi.typeId];
+            text = `[E / 決定] ${spec.icon} ${spec.name} を拾う`;
+            break;
+          }
+        }
+        if (!text && this.dungeon.fountain) {
+          const fx = (this.dungeon.fountain.x + 0.5) * TILE_SIZE;
+          const fy = (this.dungeon.fountain.y + 0.5) * TILE_SIZE;
+          if (Math.hypot(fx - this.player.x, fy - this.player.y) < 48) {
+            text = `[E / 決定] ⛲ 回復の泉を浴びる（全回復）`;
+          }
+        }
+        if (!text && this.dungeon.stairs) {
+          const sx = (this.dungeon.stairs.x + 0.5) * TILE_SIZE;
+          const sy = (this.dungeon.stairs.y + 0.5) * TILE_SIZE;
+          if (Math.hypot(sx - this.player.x, sy - this.player.y) < 42) {
+            text = `[E / 決定] 🪜 階段を降りる（B${this.dungeon.floor + 1}Fへ）`;
+          }
+        }
+
+        if (text) {
+          prompt.textContent = text;
+          prompt.classList.remove('hidden');
+        } else {
+          prompt.classList.add('hidden');
+        }
+      }
+
+      updateEnemies(dt) {
+        const ptx = Math.floor(this.player.x / TILE_SIZE);
+        const pty = Math.floor(this.player.y / TILE_SIZE);
+        const playerInSanctuary = this.dungeon.grid[pty]?.[ptx] === TILE_SANCTUARY;
+
+        for (let i = this.enemies.length - 1; i >= 0; i--) {
+          const e = this.enemies[i];
+          e.aiTimer += dt;
+          e.attackCooldown = Math.max(0, e.attackCooldown - dt);
+          e.hitFlashTimer = Math.max(0, e.hitFlashTimer - dt);
+
+          if (e.frozenTimer > 0) {
+            e.frozenTimer -= dt;
+            continue;
+          }
+
+          if (e.dashTimer > 0) {
+            e.dashTimer -= dt;
+            this.tryMoveEntity(e, e.dashVx * dt, e.dashVy * dt, e.ai === 'phase');
+            if (!playerInSanctuary && Math.hypot(e.x - this.player.x, e.y - this.player.y) < e.radius + this.player.radius + 4) {
+              this.damagePlayer(e.atk, e.name);
+            }
+            continue;
+          }
+
+          const dist = Math.hypot(this.player.x - e.x, this.player.y - e.y);
+          const angToPlayer = Math.atan2(this.player.y - e.y, this.player.x - e.x);
+
+          if (dist > 340 && e.specId !== 30 && e.specId !== 52) {
+            continue;
+          }
+
+          if (playerInSanctuary) {
+            this.tryMoveEntity(e, -Math.cos(angToPlayer) * e.spd * 0.6 * dt, -Math.sin(angToPlayer) * e.spd * 0.6 * dt, false);
+            continue;
+          }
+
+          e.facingAngle = angToPlayer;
+
+          if (e.ai === 'ambush' && e.state === 'idle' && dist > 110) {
+            continue;
+          } else if (e.ai === 'ambush' && dist <= 110) {
+            e.state = 'alert';
+          }
+
+          if (e.ai === 'phase') {
+            e.phaseAlpha = 0.45 + 0.55 * Math.abs(Math.sin(e.aiTimer * 2.2));
+          }
+
+          if (e.state === 'charging_laser') {
+            e.windupTimer -= dt;
+            if (e.windupTimer <= 0) {
+              this.fireAncientLaser(e);
+              e.state = 'alert';
+              e.attackCooldown = e.attackType === 'laser_rapid' ? 1.6 : 2.5;
+            }
+            continue;
+          }
+
+          let moveAngle = angToPlayer;
+          let moveSpeed = e.spd;
+
+          switch (e.ai) {
+            case 'zigzag':
+              moveAngle = angToPlayer + Math.sin(e.aiTimer * 7) * 0.85;
+              break;
+            case 'flank':
+              moveAngle = angToPlayer + Math.sin(e.aiTimer * 2.5) * 0.7;
+              break;
+            case 'thief':
+              if (e.state === 'flee') {
+                moveAngle = angToPlayer + Math.PI + Math.sin(e.aiTimer * 4) * 0.4;
+                moveSpeed = e.spd * 1.25;
+                if (e.attackType === 'steal_eat' && e.stolenItem && e.aiTimer > 3.5) {
+                  e.hp = Math.min(e.maxHp, e.hp + 35);
+                  e.stolenItem = null;
+                  e.state = 'alert';
+                  this.addFloatingText(e.x, e.y - 20, 'モグモグ…HP回復！', '#fb923c', 13);
+                  this.addLog(`${e.name}は盗んだ食料を食べて体力を回復した！`, '#fb923c');
+                }
+              }
+              break;
+            case 'summoner':
+              if (dist < 160) moveAngle = angToPlayer + Math.PI;
+              else if (dist < 250) moveSpeed = 0;
+              break;
+            case 'healer':
+              if (dist < 150) moveAngle = angToPlayer + Math.PI;
+              else if (dist < 240) moveSpeed = 0;
+              break;
+            case 'reflector':
+              moveAngle = angToPlayer + Math.sin(e.aiTimer * 2.0) * 0.35;
+              break;
+            case 'turret':
+              moveSpeed = dist < 140 ? 0 : e.spd;
+              break;
+            case 'ranged':
+              if (dist < 130) moveAngle = angToPlayer + Math.PI;
+              else if (dist < 210) moveSpeed = 0;
+              break;
+            case 'kiting':
+              if (dist < 110) moveAngle = angToPlayer + Math.PI + 0.4;
+              else moveAngle = angToPlayer + Math.sin(e.aiTimer * 3) * 0.5;
+              break;
+            case 'duelist':
+              if (dist < 56) moveAngle = angToPlayer + Math.PI;
+              else if (dist < 85) moveAngle = angToPlayer + Math.PI / 2;
+              break;
+            case 'lunge':
+              if (dist < 150 && e.attackCooldown <= 0) {
+                e.dashVx = Math.cos(angToPlayer) * 280;
+                e.dashVy = Math.sin(angToPlayer) * 280;
+                e.dashTimer = 0.28;
+                e.attackCooldown = 1.8;
+                if (e.attackType === 'fire_dash') {
+                  this.spawnEnemyProjectile(e, angToPlayer, 230, e.atk * 0.8, '#f97316');
+                }
+                continue;
+              }
+              break;
+          }
+
+          if (dist > e.radius + this.player.radius + 6 || e.state === 'flee') {
+            this.tryMoveEntity(e, Math.cos(moveAngle) * moveSpeed * dt, Math.sin(moveAngle) * moveSpeed * dt, e.ai === 'phase');
+          }
+
+          if (e.attackCooldown <= 0 && e.state !== 'flee') {
+            this.executeEnemyAttack(e, dist, angToPlayer);
+          }
+        }
+      }
+
+      executeEnemyAttack(e, dist, ang) {
+        const meleeReach = e.radius + this.player.radius + 14;
+
+        switch (e.attackType) {
+          case 'melee':
+          case 'heavy':
+          case 'combo':
+            if (dist <= meleeReach) {
+              this.effects.push({ type: 'slash', x: e.x, y: e.y, angle: ang, radius: 36, life: 0.14, maxLife: 0.14, color: '#fda4af' });
+              this.damagePlayer(e.atk, e.name);
+              e.attackCooldown = e.attackType === 'combo' ? 0.75 : 1.25;
+            }
+            break;
+
+          case 'drain':
+            if (dist <= meleeReach) {
+              this.damagePlayer(e.atk, e.name);
+              e.hp = Math.min(e.maxHp, e.hp + Math.round(e.atk * 0.5));
+              this.addFloatingText(e.x, e.y - 16, `+${Math.round(e.atk * 0.5)}`, '#f43f5e', 13);
+              e.attackCooldown = 1.3;
+            }
+            break;
+
+          case 'slam':
+          case 'scream':
+            if (dist <= 75) {
+              this.effects.push({ type: 'ring', x: e.x, y: e.y, radius: 75, life: 0.3, maxLife: 0.3, color: e.color });
+              this.damagePlayer(e.atk, e.name);
+              e.attackCooldown = 1.8;
+            }
+            break;
+
+          case 'web':
+            if (dist < 240) {
+              this.spawnEnemyProjectile(e, ang, 210, Math.round(e.atk * 0.6), '#a855f7', 'slow');
+              e.attackCooldown = 2.0;
+            }
+            break;
+
+          case 'poison':
+          case 'arrow':
+          case 'orb':
+          case 'fireball':
+            if (dist < 260) {
+              this.spawnEnemyProjectile(e, ang, 235, Math.round(e.atk * 0.85), e.color);
+              e.attackCooldown = 1.75;
+            }
+            break;
+
+          case 'spread':
+            if (dist < 250) {
+              [-0.28, 0, 0.28].forEach(offset => {
+                this.spawnEnemyProjectile(e, ang + offset, 210, Math.round(e.atk * 0.75), e.color);
+              });
+              e.attackCooldown = 2.2;
+            }
+            break;
+
+          case 'slashwave':
+            if (dist < 220) {
+              this.spawnEnemyProjectile(e, ang, 275, e.atk, '#e2e8f0');
+              e.attackCooldown = 1.65;
+            }
+            break;
+
+          case 'spear':
+            if (dist <= meleeReach + 26) {
+              this.effects.push({ type: 'slash', x: e.x, y: e.y, angle: ang, radius: 52, life: 0.16, maxLife: 0.16, color: '#86efac' });
+              this.damagePlayer(e.atk, e.name);
+              e.attackCooldown = 1.1;
+            }
+            break;
+
+          case 'steal':
+          case 'steal_eat':
+            if (dist <= meleeReach) {
+              this.tryStealFoodFromPlayer(e);
+              e.attackCooldown = 1.3;
+            }
+            break;
+
+          case 'heal_ally':
+          case 'heal_ally_hi':
+          case 'heal_and_orb': {
+            const wounded = this.enemies.filter(ally => ally.uid !== e.uid && ally.hp < ally.maxHp && Math.hypot(ally.x - e.x, ally.y - e.y) <= 220);
+            if (wounded.length > 0) {
+              const healAmt = e.attackType === 'heal_ally_hi' ? 42 : 26;
+              wounded.forEach(ally => {
+                ally.hp = Math.min(ally.maxHp, ally.hp + healAmt);
+                this.addFloatingText(ally.x, ally.y - 18, `+${healAmt}`, '#34d399', 13);
+              });
+              sound.seEnemyHeal();
+              this.effects.push({ type: 'ring', x: e.x, y: e.y, radius: 130, life: 0.4, maxLife: 0.4, color: '#34d399' });
+              this.addLog(`${e.name}の治癒魔法で周囲の魔物のHPが回復した！`, '#6ee7b7');
+              e.attackCooldown = 2.6;
+            } else if (e.attackType === 'heal_and_orb' && dist < 250) {
+              this.spawnEnemyProjectile(e, ang, 225, Math.round(e.atk * 0.8), '#10b981');
+              e.attackCooldown = 1.9;
+            }
+            break;
+          }
+
+          case 'homing':
+          case 'homing_duo':
+            if (dist < 280) {
+              const count = e.attackType === 'homing_duo' ? 2 : 1;
+              for (let k = 0; k < count; k++) {
+                const spread = count === 2 ? (k === 0 ? -0.35 : 0.35) : 0;
+                this.spawnEnemyProjectile(e, ang + spread, 175, Math.round(e.atk * 0.8), e.color, null, true);
+              }
+              e.attackCooldown = e.attackType === 'homing_duo' ? 2.4 : 2.1;
+            }
+            break;
+
+          case 'bind':
+          case 'boss':
+          case 'boss2': {
+            const isPhase2 = e.attackType === 'boss2';
+            const cdScale = isPhase2 ? 0.72 : 1.0;
+            const roll = Math.random();
+
+            if (roll < 0.14) {
+              // 1. 食料を盗む突進
+              e.dashVx = Math.cos(ang) * (isPhase2 ? 360 : 300);
+              e.dashVy = Math.sin(ang) * (isPhase2 ? 360 : 300);
+              e.dashTimer = 0.34;
+              this.tryStealFoodFromPlayer(e, true);
+              e.attackCooldown = 1.4 * cdScale;
+            } else if (roll < 0.30) {
+              // 2. かなしばりの魔法弾
+              const ways = isPhase2 ? 3 : 1;
+              for (let k = 0; k < ways; k++) {
+                const a = ang + (k - (ways - 1) / 2) * 0.25;
+                this.spawnEnemyProjectile(e, a, 230, Math.round(e.atk * 0.65), '#c084fc', 'bind');
+              }
+              this.addFloatingText(e.x, e.y - 28, '呪縛の魔眼！', '#d8b4fe', 13);
+              e.attackCooldown = 1.7 * cdScale;
+            } else if (roll < 0.45 && this.enemies.length < 14) {
+              // 3. 魔物召喚魔法
+              const summonPool = isPhase2 ? [42, 45, 48, 28] : [1, 8, 33, 42];
+              const pickId = summonPool[Math.floor(Math.random() * summonPool.length)];
+              const mSpec = ENEMY_DB.find(m => m.id === pickId);
+              if (mSpec) {
+                const sAng = ang + (Math.random() < 0.5 ? 1.1 : -1.1);
+                const sx = e.x + Math.cos(sAng) * 56;
+                const sy = e.y + Math.sin(sAng) * 56;
+                if (this.isWalkablePoint(sx, sy, 14)) {
+                  this.spawnEnemy(mSpec, sx, sy);
+                  sound.seSummon();
+                  this.effects.push({ type: 'ring', x: sx, y: sy, radius: 42, life: 0.45, maxLife: 0.45, color: '#a855f7' });
+                  this.addLog(`👑 ${e.name}が「${mSpec.name}」を召喚した！`, '#d8b4fe');
+                }
+              }
+              e.attackCooldown = 2.0 * cdScale;
+            } else if (roll < 0.62) {
+              // 4. 照準レーザービーム
+              e.state = 'charging_laser';
+              e.laserAngle = ang;
+              e.windupTimer = isPhase2 ? 0.65 : 0.9;
+              sound.playTone(440, 'sine', 0.3, 0.14, 920);
+              this.addFloatingText(e.x, e.y - 28, '破壊光線チャージ！', '#facc15', 14);
+            } else if (roll < 0.78) {
+              // 5. 移動速度を下げるくもの糸弾（扇状展開）
+              const webs = isPhase2 ? 5 : 3;
+              for (let k = 0; k < webs; k++) {
+                const a = ang + (k - (webs - 1) / 2) * 0.22;
+                this.spawnEnemyProjectile(e, a, 215, Math.round(e.atk * 0.55), '#f8fafc', 'slow');
+              }
+              this.addFloatingText(e.x, e.y - 28, '粘着の蜘蛛糸！', '#e2e8f0', 13);
+              e.attackCooldown = 1.5 * cdScale;
+            } else if (dist <= meleeReach + 16) {
+              // 近接大斬撃
+              this.effects.push({ type: 'slash', x: e.x, y: e.y, angle: ang, radius: 64, life: 0.22, maxLife: 0.22, color: isPhase2 ? '#c084fc' : '#f43f5e' });
+              this.damagePlayer(e.atk, e.name);
+              e.attackCooldown = 1.1 * cdScale;
+            } else {
+              // 魔力弾幕＋追尾弾
+              const ways = isPhase2 ? 7 : 5;
+              for (let k = 0; k < ways; k++) {
+                const a = ang + (k - (ways - 1) / 2) * 0.22;
+                this.spawnEnemyProjectile(e, a, 250, Math.round(e.atk * 0.75), isPhase2 ? '#c084fc' : '#fb7185', null, isPhase2 && (k === 0 || k === ways - 1));
+              }
+              e.attackCooldown = 1.5 * cdScale;
+            }
+            break;
+          }
+        }
+      }
+
+      tryStealFoodFromPlayer(e, isBoss = false) {
+        const foodKeys = ['carrot', 'big_carrot', 'rainbow_carrot', 'onigiri'];
+        const foodIdx = this.player.inventory.findIndex(it => foodKeys.includes(it.typeId));
+        if (foodIdx !== -1 && !e.stolenItem) {
+          const stolen = this.player.inventory[foodIdx];
+          e.stolenItem = stolen.typeId;
+          const stolenSpec = ITEM_TYPES[stolen.typeId];
+          stolen.count--;
+          if (stolen.count <= 0) {
+            this.player.inventory.splice(foodIdx, 1);
+            this.player.quickSlots = this.player.quickSlots.map(s => s === stolen.typeId ? null : s);
+          }
+          this.renderQuickSlots();
+          sound.seSteal();
+          if (!isBoss) {
+            e.state = 'flee';
+            e.aiTimer = 0;
+          }
+          this.addFloatingText(this.player.x, this.player.y - 26, `${stolenSpec.name}を盗まれた！`, '#fbbf24', 15);
+          this.addLog(`😱 ${e.name}に「${stolenSpec.name}」を盗まれた！倒して取り返そう！`, '#fbbf24');
+        } else if (!isBoss) {
+          this.damagePlayer(e.atk, e.name);
+        }
+      }
+
+      fireAncientLaser(e) {
+        sound.seLaser();
+        this.screenShake = 6;
+        const maxLen = 360;
+        const step = 12;
+        let endX = e.x;
+        let endY = e.y;
+        let hitPlayer = false;
+
+        for (let d = 16; d <= maxLen; d += step) {
+          const cx = e.x + Math.cos(e.laserAngle) * d;
+          const cy = e.y + Math.sin(e.laserAngle) * d;
+          const tx = Math.floor(cx / TILE_SIZE);
+          const ty = Math.floor(cy / TILE_SIZE);
+          if (this.dungeon.grid[ty]?.[tx] === TILE_WALL) {
+            break;
+          }
+          endX = cx;
+          endY = cy;
+          if (!hitPlayer && Math.hypot(cx - this.player.x, cy - this.player.y) <= this.player.radius + 10) {
+            hitPlayer = true;
+          }
+        }
+
+        this.effects.push({
+          type: 'laser_beam',
+          x1: e.x,
+          y1: e.y,
+          x2: endX,
+          y2: endY,
+          life: 0.35,
+          maxLife: 0.35,
+          color: e.specId === 52 ? '#c084fc' : '#f43f5e'
+        });
+
+        if (hitPlayer) {
+          this.damagePlayer(Math.round(e.atk * 1.15), `${e.name}の破壊光線`);
+        }
+      }
+
+      spawnEnemyProjectile(enemy, angle, speed, damage, color, debuff = null, homing = false) {
+        this.projectiles.push({
+          owner: 'enemy',
+          kind: homing ? 'homing_orb' : 'orb',
+          x: enemy.x + Math.cos(angle) * (enemy.radius + 6),
+          y: enemy.y + Math.sin(angle) * (enemy.radius + 6),
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          speed,
+          angle,
+          radius: homing ? 8 : 7,
+          damage,
+          debuff,
+          homing,
+          life: homing ? 2.6 : 1.6,
+          color
+        });
+      }
+
+      updateProjectiles(dt) {
+        for (let i = this.projectiles.length - 1; i >= 0; i--) {
+          const p = this.projectiles[i];
+          p.life -= dt;
+
+          // 自動追尾弾の誘導ロジック
+          if (p.owner === 'enemy' && p.homing && this.player) {
+            const desired = Math.atan2(this.player.y - p.y, this.player.x - p.x);
+            const diff = this.normalizeAngle(desired - p.angle);
+            const turnRate = 3.2 * dt;
+            p.angle += Math.max(-turnRate, Math.min(turnRate, diff));
+            p.vx = Math.cos(p.angle) * p.speed;
+            p.vy = Math.sin(p.angle) * p.speed;
+          }
+
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+
+          const tx = Math.floor(p.x / TILE_SIZE);
+          const ty = Math.floor(p.y / TILE_SIZE);
+          if (this.dungeon.grid[ty]?.[tx] === TILE_WALL || p.life <= 0) {
+            this.projectiles.splice(i, 1);
+            continue;
+          }
+
+          if (p.owner === 'player') {
+            for (let j = this.enemies.length - 1; j >= 0; j--) {
+              const e = this.enemies[j];
+              if (!p.hitIds.has(e.uid) && Math.hypot(e.x - p.x, e.y - p.y) <= p.radius + e.radius) {
+                // かまいたち反射判定（鏡面の騎士・魔法反射ゴーレム・魔王など）
+                if (p.kind === 'kamaitachi' && e.reflectChance > 0 && Math.random() < e.reflectChance) {
+                  p.owner = 'enemy';
+                  p.kind = 'reflected_kamaitachi';
+                  const retAng = Math.atan2(this.player.y - e.y, this.player.x - e.x);
+                  const spd = Math.hypot(p.vx, p.vy) * 1.1;
+                  p.angle = retAng;
+                  p.vx = Math.cos(retAng) * spd;
+                  p.vy = Math.sin(retAng) * spd;
+                  p.damage = Math.max(14, Math.round(e.atk * 1.15));
+                  p.color = '#d946ef';
+                  p.life = 1.4;
+                  sound.seReflect();
+                  this.effects.push({ type: 'ring', x: e.x, y: e.y, radius: 38, life: 0.25, maxLife: 0.25, color: '#e879f9' });
+                  this.addFloatingText(e.x, e.y - 24, 'かまいたち反射！！', '#e879f9', 14);
+                  this.addLog(`🪞 ${e.name}が必殺技「かまいたち」を跳ね返した！`, '#e879f9');
+                  break;
+                }
+
+                p.hitIds.add(e.uid);
+                this.damageEnemy(e, p.damage, p.angle, 140);
+                p.pierce--;
+                if (p.pierce <= 0) {
+                  this.projectiles.splice(i, 1);
+                  break;
+                }
+              }
+            }
+          } else {
+            const ptx = Math.floor(this.player.x / TILE_SIZE);
+            const pty = Math.floor(this.player.y / TILE_SIZE);
+            if (this.dungeon.grid[pty]?.[ptx] === TILE_SANCTUARY) {
+              this.projectiles.splice(i, 1);
+              continue;
+            }
+            if (Math.hypot(this.player.x - p.x, this.player.y - p.y) <= p.radius + this.player.radius) {
+              const hitLabel = p.kind === 'reflected_kamaitachi' ? '跳ね返されたかまいたち' : '魔物の弾';
+              this.damagePlayer(p.damage, hitLabel, p.debuff);
+              this.projectiles.splice(i, 1);
+            }
+          }
+        }
+      }
+
+      updateEffects(dt) {
+        for (let i = this.effects.length - 1; i >= 0; i--) {
+          this.effects[i].life -= dt;
+          if (this.effects[i].life <= 0) this.effects.splice(i, 1);
+        }
+        for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = this.floatingTexts[i];
+          ft.y -= 26 * dt;
+          ft.life -= dt;
+          if (ft.life <= 0) this.floatingTexts.splice(i, 1);
+        }
+      }
+
+      tryMoveEntity(ent, dx, dy, canPhaseWalls = false) {
+        if (canPhaseWalls) {
+          const nx = Math.max(TILE_SIZE, Math.min((this.dungeon.width - 1) * TILE_SIZE, ent.x + dx));
+          const ny = Math.max(TILE_SIZE, Math.min((this.dungeon.height - 1) * TILE_SIZE, ent.y + dy));
+          ent.x = nx;
+          ent.y = ny;
+          return;
+        }
+        const r = ent.radius * 0.72;
+        if (this.isWalkablePoint(ent.x + dx, ent.y, r)) ent.x += dx;
+        if (this.isWalkablePoint(ent.x, ent.y + dy, r)) ent.y += dy;
+      }
+
+      isWalkablePoint(x, y, r) {
+        if (!this.dungeon) return false;
+        const corners = [
+          [x - r, y - r],
+          [x + r, y - r],
+          [x - r, y + r],
+          [x + r, y + r]
+        ];
+        for (const [cx, cy] of corners) {
+          const tx = Math.floor(cx / TILE_SIZE);
+          const ty = Math.floor(cy / TILE_SIZE);
+          const tile = this.dungeon.grid[ty]?.[tx];
+          if (tile === undefined || tile === TILE_WALL) return false;
+        }
+        return true;
+      }
+
+      normalizeAngle(a) {
+        while (a > Math.PI) a -= Math.PI * 2;
+        while (a < -Math.PI) a += Math.PI * 2;
+        return a;
+      }
+
+      // ==================== 描画ループ ====================
+      render() {
+        if (this.state === 'title' || !this.dungeon || !this.player) return;
+
+        const ctx = this.ctx;
+        const w = this.canvas.width;
+        const h = this.canvas.height;
+
+        ctx.fillStyle = '#07090e';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.save();
+        const shakeX = this.screenShake > 0 ? (Math.random() - 0.5) * this.screenShake * 2 : 0;
+        const shakeY = this.screenShake > 0 ? (Math.random() - 0.5) * this.screenShake * 2 : 0;
+        ctx.translate(-Math.floor(this.camera.x + shakeX), -Math.floor(this.camera.y + shakeY));
+
+        const startCol = Math.max(0, Math.floor(this.camera.x / TILE_SIZE) - 1);
+        const endCol = Math.min(this.dungeon.width - 1, Math.ceil((this.camera.x + w) / TILE_SIZE) + 1);
+        const startRow = Math.max(0, Math.floor(this.camera.y / TILE_SIZE) - 1);
+        const endRow = Math.min(this.dungeon.height - 1, Math.ceil((this.camera.y + h) / TILE_SIZE) + 1);
+
+        for (let row = startRow; row <= endRow; row++) {
+          for (let col = startCol; col <= endCol; col++) {
+            const tile = this.dungeon.grid[row][col];
+            const px = col * TILE_SIZE;
+            const py = row * TILE_SIZE;
+
+            if (tile === TILE_WALL) {
+              ctx.fillStyle = '#151926';
+              ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+              if (this.dungeon.grid[row + 1]?.[col] > TILE_WALL) {
+                ctx.fillStyle = '#252c42';
+                ctx.fillRect(px, py + TILE_SIZE - 10, TILE_SIZE, 10);
+              }
+            } else if (tile === TILE_SANCTUARY) {
+              ctx.fillStyle = '#1e293b';
+              ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+              ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+              ctx.fillRect(px + 1, py + 1, TILE_SIZE - 2, TILE_SIZE - 2);
+              ctx.strokeStyle = 'rgba(125, 211, 252, 0.25)';
+              ctx.strokeRect(px + 0.5, py + 0.5, TILE_SIZE - 1, TILE_SIZE - 1);
+            } else {
+              // B10F「魔王の間」の豪華な市松模様＆深紅の絨毯タイル
+              if (this.dungeon.floor === 10 && row <= 25) {
+                const isRedCarpet = col >= 17 && col <= 21;
+                if (isRedCarpet) {
+                  ctx.fillStyle = (col === 17 || col === 21) ? '#78350f' : '#7f1d1d';
+                } else {
+                  ctx.fillStyle = (row + col) % 2 === 0 ? '#1e1b2e' : '#151221';
+                }
+                ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.12)';
+                ctx.strokeRect(px + 0.5, py + 0.5, TILE_SIZE - 1, TILE_SIZE - 1);
+              } else {
+                ctx.fillStyle = tile === TILE_CORRIDOR ? '#1e2230' : '#262b3d';
+                ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+                ctx.strokeRect(px + 0.5, py + 0.5, TILE_SIZE - 1, TILE_SIZE - 1);
+              }
+            }
+          }
+        }
+
+        // B10F「魔王の間」の玉座＆篝火（かがりび）装飾
+        if (this.dungeon.floor === 10) {
+          const tx = 19 * TILE_SIZE;
+          const ty = 7 * TILE_SIZE;
+          ctx.fillStyle = '#451a03';
+          ctx.fillRect(tx - 32, ty - 22, 64, 44);
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(tx - 32, ty - 22, 64, 44);
+
+          const braziers = [
+            [11 * TILE_SIZE, 9 * TILE_SIZE],
+            [27 * TILE_SIZE, 9 * TILE_SIZE],
+            [11 * TILE_SIZE, 16 * TILE_SIZE],
+            [27 * TILE_SIZE, 16 * TILE_SIZE],
+            [11 * TILE_SIZE, 23 * TILE_SIZE],
+            [27 * TILE_SIZE, 23 * TILE_SIZE]
+          ];
+          braziers.forEach(([bx, by]) => {
+            ctx.fillStyle = '#334155';
+            ctx.beginPath();
+            ctx.arc(bx, by, 12, 0, Math.PI * 2);
+            ctx.fill();
+            const fSize = 7 + Math.sin(this.globalTime * 14 + bx) * 2;
+            ctx.fillStyle = '#f97316';
+            ctx.beginPath();
+            ctx.arc(bx, by, fSize, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(bx, by, fSize * 0.5, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        // 神聖な回復の泉の描画
+        if (this.dungeon.fountain) {
+          const fx = (this.dungeon.fountain.x + 0.5) * TILE_SIZE;
+          const fy = (this.dungeon.fountain.y + 0.5) * TILE_SIZE;
+          const pulse = 1 + Math.sin(this.globalTime * 4) * 0.08;
+
+          const grad = ctx.createRadialGradient(fx, fy, 4, fx, fy, 34 * pulse);
+          grad.addColorStop(0, 'rgba(186, 230, 253, 0.95)');
+          grad.addColorStop(0.5, 'rgba(14, 165, 233, 0.65)');
+          grad.addColorStop(1, 'rgba(14, 165, 233, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(fx, fy, 34 * pulse, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#e0f2fe';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(fx, fy, 18, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = '#bae6fd';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('回復の泉', fx, fy - 24);
+        }
+
+        // 階段の描画
+        if (this.dungeon.stairs) {
+          const sx = (this.dungeon.stairs.x + 0.5) * TILE_SIZE;
+          const sy = (this.dungeon.stairs.y + 0.5) * TILE_SIZE;
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(sx - 15, sy - 15, 30, 30);
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(sx - 15, sy - 15, 30, 30);
+          ctx.fillStyle = '#d97706';
+          for (let step = 0; step < 4; step++) {
+            ctx.fillRect(sx - 11 + step * 2, sy - 10 + step * 6, 22 - step * 4, 4);
+          }
+        }
+
+        // 地面アイテム描画
+        for (const gi of this.groundItems) {
+          const spec = ITEM_TYPES[gi.typeId];
+          const bob = Math.sin(this.globalTime * 5 + gi.bobOffset) * 3;
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.25)';
+          ctx.beginPath();
+          ctx.arc(gi.x, gi.y + 4, 12, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.font = '20px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(spec ? spec.icon : '📦', gi.x, gi.y + bob);
+        }
+
+        // 敵モンスター描画
+        for (const e of this.enemies) {
+          this.drawEnemy(ctx, e);
+        }
+
+        // 主人公（ウマミミ少女剣士）描画
+        this.drawPlayer(ctx, this.player);
+
+        // 飛翔体（かまいたち・敵弾）描画
+        for (const p of this.projectiles) {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          if (p.kind === 'kamaitachi' || p.kind === 'reflected_kamaitachi') {
+            const isRef = p.kind === 'reflected_kamaitachi';
+            ctx.strokeStyle = isRef ? '#e879f9' : '#38bdf8';
+            ctx.lineWidth = 5;
+            ctx.shadowColor = isRef ? '#c026d3' : '#0ea5e9';
+            ctx.shadowBlur = 14;
+            ctx.beginPath();
+            ctx.arc(-6, 0, 22, -Math.PI * 0.42, Math.PI * 0.42);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(-3, 0, 19, -Math.PI * 0.35, Math.PI * 0.35);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = p.color;
+            ctx.shadowColor = p.color;
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            ctx.arc(0, 0, p.radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(0, 0, p.radius * 0.45, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 斬撃・レーザー・魔法エフェクト
+        for (const ef of this.effects) {
+          const alpha = Math.max(0, ef.life / ef.maxLife);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          if (ef.type === 'slash') {
+            ctx.translate(ef.x, ef.y);
+            ctx.rotate(ef.angle);
+            ctx.strokeStyle = ef.color;
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.arc(0, 0, ef.radius * 0.85, -Math.PI * 0.48, Math.PI * 0.48);
+            ctx.stroke();
+          } else if (ef.type === 'ring') {
+            ctx.strokeStyle = ef.color;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(ef.x, ef.y, ef.radius * (1.2 - alpha * 0.4), 0, Math.PI * 2);
+            ctx.stroke();
+          } else if (ef.type === 'lightning') {
+            ctx.beginPath();
+            ctx.moveTo(ef.x - 10, ef.y - 120);
+            ctx.lineTo(ef.x + 8, ef.y - 60);
+            ctx.lineTo(ef.x - 6, ef.y - 30);
+            ctx.lineTo(ef.x, ef.y);
+            ctx.strokeStyle = ef.color;
+            ctx.lineWidth = 4;
+            ctx.stroke();
+          } else if (ef.type === 'laser_beam') {
+            ctx.beginPath();
+            ctx.moveTo(ef.x1, ef.y1);
+            ctx.lineTo(ef.x2, ef.y2);
+            ctx.strokeStyle = ef.color;
+            ctx.lineWidth = 14 * alpha;
+            ctx.lineCap = 'round';
+            ctx.shadowColor = ef.color;
+            ctx.shadowBlur = 18;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(ef.x1, ef.y1);
+            ctx.lineTo(ef.x2, ef.y2);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 5 * alpha;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // ダメージ＆回復ポップアップ数値
+        for (const ft of this.floatingTexts) {
+          const alpha = Math.min(1, ft.life * 1.5);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.font = `bold ${ft.size}px 'Noto Sans JP', sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.strokeStyle = '#000000';
+          ctx.lineWidth = 3;
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+
+        ctx.restore();
+
+        // 主人公の周りだけ明るく照らす大きめダイナミック光源
+        this.renderLightingOverlay(ctx, w, h);
+
+        // ミニマップ更新
+        this.renderMinimap();
+      }
+
+      renderLightingOverlay(ctx, w, h) {
+        const cx = w / 2;
+        const cy = h / 2;
+        const baseRadius = Math.max(300, Math.min(w, h) * 0.48);
+        const flicker = Math.sin(this.globalTime * 7) * 5;
+        const innerR = baseRadius * 0.56 + flicker;
+        const outerR = baseRadius * 1.18 + flicker;
+
+        ctx.save();
+        const darkGrad = ctx.createRadialGradient(cx, cy, innerR, cx, cy, outerR);
+        darkGrad.addColorStop(0.0, 'rgba(5, 7, 14, 0.0)');
+        darkGrad.addColorStop(0.55, 'rgba(5, 7, 14, 0.32)');
+        darkGrad.addColorStop(0.85, 'rgba(4, 6, 12, 0.84)');
+        darkGrad.addColorStop(1.0, 'rgba(3, 5, 10, 0.96)');
+
+        ctx.fillStyle = darkGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.globalCompositeOperation = 'lighter';
+        const warmGrad = ctx.createRadialGradient(cx, cy, 12, cx, cy, baseRadius * 0.85);
+        warmGrad.addColorStop(0.0, 'rgba(254, 243, 199, 0.12)');
+        warmGrad.addColorStop(0.5, 'rgba(251, 191, 36, 0.05)');
+        warmGrad.addColorStop(1.0, 'rgba(251, 191, 36, 0.0)');
+        ctx.fillStyle = warmGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        if (this.dungeon.fountain) {
+          const fx = (this.dungeon.fountain.x + 0.5) * TILE_SIZE - this.player.x + cx;
+          const fy = (this.dungeon.fountain.y + 0.5) * TILE_SIZE - this.player.y + cy;
+          if (fx > -160 && fx < w + 160 && fy > -160 && fy < h + 160) {
+            const fGrad = ctx.createRadialGradient(fx, fy, 8, fx, fy, 130);
+            fGrad.addColorStop(0, 'rgba(56, 189, 248, 0.24)');
+            fGrad.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
+            ctx.fillStyle = fGrad;
+            ctx.fillRect(fx - 130, fy - 130, 260, 260);
+          }
+        }
+
+        ctx.restore();
+      }
+
+      drawPlayer(ctx, p) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+
+        if (p.invulnTimer > 0 && Math.floor(p.invulnTimer * 20) % 2 === 0) {
+          ctx.globalAlpha = 0.45;
+        }
+
+        const bobY = Math.sin(p.walkAnim) * 2;
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(0, 12, 13, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const tailAngle = p.facingAngle + Math.PI + Math.sin(this.globalTime * 8) * 0.25;
+        ctx.strokeStyle = '#5c3324';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 4 + bobY);
+        ctx.lineTo(Math.cos(tailAngle) * 16, 4 + bobY + Math.sin(tailAngle) * 16);
+        ctx.stroke();
+
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.arc(0, 2 + bobY, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        ctx.save();
+        const swingOffset = p.attackSwingTimer > 0 ? (0.9 - p.attackSwingTimer * 8) : -0.6;
+        ctx.rotate(p.facingAngle + swingOffset);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(8, -2, 22, 4);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(7, -5, 3, 10);
+        ctx.restore();
+
+        ctx.fillStyle = '#ffedd5';
+        ctx.beginPath();
+        ctx.arc(0, -3 + bobY, 9.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#6b3e2e';
+        ctx.beginPath();
+        ctx.arc(0, -5 + bobY, 10, Math.PI, Math.PI * 2);
+        ctx.fill();
+
+        [-5, 5].forEach(ex => {
+          ctx.fillStyle = '#6b3e2e';
+          ctx.beginPath();
+          ctx.moveTo(ex - 2.5, -11 + bobY);
+          ctx.lineTo(ex, -20 + bobY);
+          ctx.lineTo(ex + 2.5, -11 + bobY);
+          ctx.closePath();
+          ctx.fill();
+        });
+
+        const eyeX = Math.cos(p.facingAngle) * 3;
+        const eyeY = Math.sin(p.facingAngle) * 2;
+        ctx.fillStyle = '#451a03';
+        ctx.beginPath();
+        ctx.arc(eyeX - 2.2, bobY - 3 + eyeY, 1.4, 0, Math.PI * 2);
+        ctx.arc(eyeX + 2.2, bobY - 3 + eyeY, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (p.bindDebuffTimer > 0) {
+          ctx.strokeStyle = '#c084fc';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, 19 + Math.sin(this.globalTime * 14) * 2, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-16, -10); ctx.lineTo(16, 10);
+          ctx.moveTo(16, -10); ctx.lineTo(-16, 10);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      drawEnemy(ctx, e) {
+        ctx.save();
+        ctx.translate(e.x, e.y);
+        ctx.globalAlpha = e.phaseAlpha ?? 1.0;
+
+        if (e.state === 'charging_laser') {
+          ctx.save();
+          ctx.rotate(e.laserAngle);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(350, 0);
+          ctx.strokeStyle = 'rgba(239, 68, 68, 0.75)';
+          ctx.setLineDash([8, 6]);
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.beginPath();
+        ctx.ellipse(0, e.radius * 0.85, e.radius * 0.9, e.radius * 0.45, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.fill();
+
+        const fillCol = e.hitFlashTimer > 0 ? '#ffffff' : (e.frozenTimer > 0 ? '#67e8f9' : e.color);
+
+        ctx.fillStyle = fillCol;
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+
+        if (e.shape === 'slime') {
+          ctx.beginPath();
+          ctx.arc(0, 2, e.radius, Math.PI, 0);
+          ctx.quadraticCurveTo(e.radius, e.radius, 0, e.radius);
+          ctx.quadraticCurveTo(-e.radius, e.radius, -e.radius, 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (e.shape === 'bat') {
+          const flap = Math.sin(this.globalTime * 16) * 5;
+          ctx.beginPath();
+          ctx.moveTo(0, -6);
+          ctx.lineTo(-e.radius - 6, -8 + flap);
+          ctx.lineTo(-6, 6);
+          ctx.lineTo(0, 2);
+          ctx.lineTo(6, 6);
+          ctx.lineTo(e.radius + 6, -8 + flap);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (e.shape === 'monolith') {
+          ctx.fillRect(-13, -16, 26, 32);
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(-13, -16, 26, 32);
+          ctx.fillStyle = e.state === 'charging_laser' ? '#ef4444' : '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(0, 0, 5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (e.shape === 'eye') {
+          ctx.beginPath();
+          ctx.arc(0, 0, e.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.arc(0, 0, 7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#701a75';
+          ctx.beginPath();
+          ctx.arc(Math.cos(e.facingAngle) * 2, Math.sin(e.facingAngle) * 2, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (e.shape === 'knight' || e.shape === 'boss' || e.shape === 'boss2') {
+          ctx.beginPath();
+          ctx.roundRect(-e.radius * 0.85, -e.radius, e.radius * 1.7, e.radius * 1.9, 6);
+          ctx.fill();
+          ctx.strokeStyle = (e.shape === 'boss' || e.shape === 'boss2') ? '#fbbf24' : '#e2e8f0';
+          ctx.lineWidth = (e.shape === 'boss' || e.shape === 'boss2') ? 3 : 2;
+          ctx.stroke();
+
+          // 第二形態の闇の翼＆オーラ装飾
+          if (e.shape === 'boss2') {
+            ctx.strokeStyle = '#f0abfc';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(-e.radius, -6);
+            ctx.lineTo(-e.radius - 16, -20 + Math.sin(this.globalTime * 10) * 4);
+            ctx.lineTo(-e.radius - 10, 8);
+            ctx.moveTo(e.radius, -6);
+            ctx.lineTo(e.radius + 16, -20 + Math.sin(this.globalTime * 10) * 4);
+            ctx.lineTo(e.radius + 10, 8);
+            ctx.stroke();
+          }
+
+          // かまいたち反射シールド表示
+          if (e.reflectChance > 0) {
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, e.radius + 6, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, e.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        if (e.shape !== 'eye' && e.shape !== 'monolith') {
+          ctx.fillStyle = e.frozenTimer > 0 ? '#0284c7' : '#fef08a';
+          ctx.beginPath();
+          ctx.arc(-4, -2, 2.2, 0, Math.PI * 2);
+          ctx.arc(4, -2, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (e.hp < e.maxHp || e.specId === 30 || e.specId === 52) {
+          const bw = (e.specId === 30 || e.specId === 52) ? 56 : 28;
+          const bh = 4;
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(-bw / 2, -e.radius - 11, bw, bh);
+          ctx.fillStyle = e.specId === 52 ? '#c084fc' : (e.specId === 30 ? '#f43f5e' : '#ef4444');
+          ctx.fillRect(-bw / 2, -e.radius - 11, bw * Math.max(0, e.hp / e.maxHp), bh);
+        }
+
+        ctx.restore();
+      }
+
+      renderMinimap() {
+        if (!this.dungeon || !this.player) return;
+        const ctx = this.minimapCtx;
+        const cw = this.minimapCanvas.width;
+        const ch = this.minimapCanvas.height;
+        ctx.fillStyle = '#020617';
+        ctx.fillRect(0, 0, cw, ch);
+
+        const scaleX = cw / this.dungeon.width;
+        const scaleY = ch / this.dungeon.height;
+
+        for (let y = 0; y < this.dungeon.height; y++) {
+          for (let x = 0; x < this.dungeon.width; x++) {
+            if (!this.dungeon.explored[y][x]) continue;
+            const tile = this.dungeon.grid[y][x];
+            if (tile === TILE_WALL) continue;
+            ctx.fillStyle = tile === TILE_SANCTUARY ? '#38bdf8' : '#475569';
+            ctx.fillRect(x * scaleX, y * scaleY, Math.ceil(scaleX), Math.ceil(scaleY));
+          }
+        }
+
+        if (this.dungeon.stairs) {
+          const sx = this.dungeon.stairs.x;
+          const sy = this.dungeon.stairs.y;
+          if (this.dungeon.explored[sy]?.[sx]) {
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(sx * scaleX - 1, sy * scaleY - 1, 4, 4);
+          }
+        }
+
+        const px = (this.player.x / TILE_SIZE) * scaleX;
+        const py = (this.player.y / TILE_SIZE) * scaleY;
+        ctx.fillStyle = '#34d399';
+        ctx.beginPath();
+        ctx.arc(px, py, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // ==================== UI・HUD更新＆ログ出力 ====================
+      updateHUD() {
+        if (!this.player || !this.dungeon) return;
+        document.getElementById('hud-floor').textContent = `B${this.dungeon.floor}F / 10F`;
+        document.getElementById('hud-level').textContent = `Lv.${this.player.level}`;
+
+        document.getElementById('hud-hp-text').textContent = `${Math.ceil(this.player.hp)} / ${this.player.maxHp}`;
+        document.getElementById('hud-hp-bar').style.width = `${Math.max(0, Math.min(100, (this.player.hp / this.player.maxHp) * 100))}%`;
+
+        document.getElementById('hud-sp-text').textContent = `${Math.floor(this.player.sp)} / ${this.player.maxSp}`;
+        document.getElementById('hud-sp-bar').style.width = `${Math.max(0, Math.min(100, (this.player.sp / this.player.maxSp) * 100))}%`;
+
+        const hPct = Math.ceil(this.player.hunger);
+        document.getElementById('hud-hunger-text').textContent = `${hPct}%`;
+        document.getElementById('hud-hunger-bar').style.width = `${Math.max(0, Math.min(100, hPct))}%`;
+
+        const buffs = [];
+        if (this.player.atkBuffTimer > 0) buffs.push(`<span class="px-1.5 py-0.5 rounded bg-fuchsia-900/80 text-fuchsia-200">⚔️攻撃UP ${Math.ceil(this.player.atkBuffTimer)}s</span>`);
+        if (this.player.hasteBuffTimer > 0) buffs.push(`<span class="px-1.5 py-0.5 rounded bg-emerald-900/80 text-emerald-200">💨俊足 ${Math.ceil(this.player.hasteBuffTimer)}s</span>`);
+        if (this.player.slowDebuffTimer > 0) buffs.push(`<span class="px-1.5 py-0.5 rounded bg-purple-900/80 text-purple-200">🕸️鈍足 ${Math.ceil(this.player.slowDebuffTimer)}s</span>`);
+        if (this.player.bindDebuffTimer > 0) buffs.push(`<span class="px-1.5 py-0.5 rounded bg-fuchsia-950 border border-purple-400 text-purple-200 animate-pulse">⛓️かなしばり ${this.player.bindDebuffTimer.toFixed(1)}s</span>`);
+        document.getElementById('hud-buffs').innerHTML = buffs.join('');
+      }
+
+      renderQuickSlots() {
+        const container = document.getElementById('quick-slots');
+        if (!container || !this.player) return;
+
+        const selIdx = this.player.selectedSlotIndex ?? 0;
+        const prevBtn = document.getElementById('btn-item-prev');
+        const nextBtn = document.getElementById('btn-item-next');
+        const useBtn  = document.getElementById('btn-item-use-selected');
+        if (prevBtn) prevBtn.textContent = `◀ ${input.getButtonLabel(input.bindings.itemPrev.gpButton)}`;
+        if (nextBtn) nextBtn.textContent = `${input.getButtonLabel(input.bindings.itemNext.gpButton)} ▶`;
+        if (useBtn)  useBtn.textContent  = `使う(${input.getButtonLabel(input.bindings.useItem.gpButton)})`;
+
+        container.innerHTML = this.player.quickSlots.map((typeId, idx) => {
+          const invItem = typeId ? this.player.inventory.find(it => it.typeId === typeId) : null;
+          const spec = invItem ? ITEM_TYPES[typeId] : null;
+          const isSelected = idx === selIdx;
+          const ringClass = isSelected
+            ? 'border-2 border-amber-300 bg-amber-950/70 shadow-[0_0_10px_rgba(251,191,36,0.45)] scale-105'
+            : 'border border-slate-700 bg-slate-800/80 opacity-85 hover:opacity-100';
+
+          if (spec && invItem) {
+            return `
+              <button onclick="game.player.selectedSlotIndex=${idx}; game.useItem('${typeId}');" class="flex items-center gap-1 px-2 py-1 rounded-lg ${ringClass} text-xs text-slate-100 shrink-0 cursor-pointer transition">
+                <span class="text-[10px] font-bold ${isSelected ? 'text-amber-300' : 'text-slate-400'}">${idx + 1}</span>
+                <span>${spec.icon}</span>
+                <span class="font-bold hidden md:inline">${spec.name}</span>
+                <span class="px-1 rounded bg-slate-950 text-amber-300 font-bold text-[10px]">×${invItem.count}</span>
+              </button>
+            `;
+          } else {
+            return `
+              <button onclick="game.player.selectedSlotIndex=${idx}; game.renderQuickSlots();" class="flex items-center gap-1 px-2 py-1 rounded-lg ${ringClass} text-xs text-slate-500 shrink-0 cursor-pointer">
+                <span class="text-[10px] font-bold">${idx + 1}</span>
+                <span>空き</span>
+              </button>
+            `;
+          }
+        }).join('');
+      }
+
+      addLog(text, color = '#e2e8f0') {
+        this.logs.push({ text, color });
+        if (this.logs.length > 5) this.logs.shift();
+        const box = document.getElementById('message-log');
+        if (!box) return;
+        box.innerHTML = this.logs.map(l => `
+          <div class="px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-800/90 shadow truncate" style="color: ${l.color}">
+            ${l.text}
+          </div>
+        `).join('');
+      }
+
+      addFloatingText(x, y, text, color = '#ffffff', size = 14) {
+        this.floatingTexts.push({ x, y, text, color, size, life: 0.95 });
+      }
+
+      showResultScreen(isVictory) {
+        this.state = isVictory ? 'victory' : 'gameover';
+        const modal = document.getElementById('modal-result');
+        document.getElementById('result-icon').textContent = isVictory ? '🏆' : '💫';
+        document.getElementById('result-title').textContent = isVictory ? '不思議な迷宮 完全踏破！' : '力尽きてしまった…';
+        document.getElementById('result-desc').textContent = isVictory
+          ? 'B10Fの深淵の魔王騎士を打ち倒し、ウマミミ剣士の名が伝説となりました！'
+          : `B${this.dungeon.floor}Fの魔物に敗北してしまいました。セーブデータから再挑戦も可能です。`;
+        document.getElementById('result-stats').innerHTML = `
+          <div>到達階層: <strong class="text-amber-300">B${this.dungeon.floor}F</strong> ｜ 最終レベル: <strong class="text-amber-300">Lv.${this.player.level}</strong></div>
+          <div>討伐した魔物の数: <strong class="text-emerald-300">${this.defeatedCount} 体</strong></div>
+        `;
+        modal.classList.remove('hidden');
+      }
+
+      // ==================== どこでもセーブ＆ロード（10スロット） ====================
+      saveToSlot(slotIdx) {
+        if (!this.player || !this.dungeon) return false;
+        const payload = {
+          savedAt: new Date().toLocaleString('ja-JP'),
+          floor: this.dungeon.floor,
+          level: this.player.level,
+          hp: Math.ceil(this.player.hp),
+          maxHp: this.player.maxHp,
+          defeatedCount: this.defeatedCount,
+          player: this.player,
+          dungeon: this.dungeon,
+          enemies: this.enemies,
+          groundItems: this.groundItems
+        };
+        try {
+          localStorage.setItem(`umamimi_save_slot_${slotIdx}`, JSON.stringify(payload));
+          sound.seHeal();
+          this.addLog(`💾 スロット ${slotIdx + 1} に冒険の記録を保存しました！`, '#34d399');
+          return true;
+        } catch (e) {
+          this.addLog('セーブデータの保存に失敗しました。', '#f43f5e');
+          return false;
+        }
+      }
+
+      loadFromSlot(slotIdx) {
+        try {
+          const raw = localStorage.getItem(`umamimi_save_slot_${slotIdx}`);
+          if (!raw) return false;
+          const data = JSON.parse(raw);
+          this.player = data.player;
+          this.dungeon = data.dungeon;
+          this.enemies = data.enemies || [];
+          this.groundItems = data.groundItems || [];
+          this.defeatedCount = data.defeatedCount || 0;
+          this.projectiles = [];
+          this.effects = [];
+          this.floatingTexts = [];
+          this.logs = [];
+
+          closeAllModals();
+          document.getElementById('title-screen').classList.add('hidden');
+          document.getElementById('game-screen').classList.remove('hidden');
+          this.resizeCanvas();
+          this.state = 'playing';
+          this.updateHUD();
+          this.renderQuickSlots();
+          sound.seStairs();
+          this.addLog(`📜 スロット ${slotIdx + 1}（B${this.dungeon.floor}F / Lv.${this.player.level}）から再開しました！`, '#38bdf8');
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      getSlotSummary(slotIdx) {
+        try {
+          const raw = localStorage.getItem(`umamimi_save_slot_${slotIdx}`);
+          if (!raw) return null;
+          return JSON.parse(raw);
+        } catch (e) {
+          return null;
+        }
+      }
+    }
+
+    // ==================== 7. モーダル＆UIイベント制御（コントローラー十字キー完全対応） ====================
+    let modalCursorIndex = 0;
+    let activeModalType = null;
+    let saveModalAllowSave = true;
+    let game = null;
+
+    function closeAllModals() {
+      document.getElementById('modal-inventory').classList.add('hidden');
+      document.getElementById('modal-saveload').classList.add('hidden');
+      document.getElementById('modal-config').classList.add('hidden');
+      document.getElementById('modal-encyclopedia').classList.add('hidden');
+      document.getElementById('modal-result').classList.add('hidden');
+      input.remappingAction = null;
+      activeModalType = null;
+      if (game && game.state === 'modal') {
+        game.state = 'playing';
+      }
+    }
+
+    function handleModalGamepadNavigation() {
+      if (!activeModalType || input.remappingAction || !game) return;
+
+      if (input.gpButtonsJustPressed.has(1) || input.keysJustPressed.has('Escape')) {
+        closeAllModals();
+        return;
+      }
+
+      const up      = input.gpButtonsJustPressed.has(12) || input.keysJustPressed.has('ArrowUp') || input.keysJustPressed.has('KeyW');
+      const down    = input.gpButtonsJustPressed.has(13) || input.keysJustPressed.has('ArrowDown') || input.keysJustPressed.has('KeyS');
+      const left    = input.gpButtonsJustPressed.has(14) || input.keysJustPressed.has('ArrowLeft') || input.keysJustPressed.has('KeyA');
+      const right   = input.gpButtonsJustPressed.has(15) || input.keysJustPressed.has('ArrowRight') || input.keysJustPressed.has('KeyD');
+      const confirm = input.gpButtonsJustPressed.has(0)  || input.keysJustPressed.has('Enter') || input.keysJustPressed.has('KeyZ');
+
+      if (activeModalType === 'inventory' && game.player) {
+        const len = game.player.inventory.length;
+        if (len === 0) return;
+        if (up || left) {
+          modalCursorIndex = (modalCursorIndex - 1 + len) % len;
+          openInventoryModal(true);
+        } else if (down || right) {
+          modalCursorIndex = (modalCursorIndex + 1) % len;
+          openInventoryModal(true);
+        } else if (confirm) {
+          const target = game.player.inventory[modalCursorIndex];
+          if (target) {
+            game.useItem(target.typeId);
+            modalCursorIndex = Math.min(modalCursorIndex, Math.max(0, game.player.inventory.length - 1));
+            openInventoryModal(true);
+          }
+        }
+      } else if (activeModalType === 'saveload') {
+        if (up) { modalCursorIndex = (modalCursorIndex - 1 + 10) % 10; openSaveLoadModal(saveModalAllowSave, true); }
+        else if (down) { modalCursorIndex = (modalCursorIndex + 1) % 10; openSaveLoadModal(saveModalAllowSave, true); }
+        else if (confirm) {
+          if (saveModalAllowSave) {
+            game.saveToSlot(modalCursorIndex);
+            openSaveLoadModal(true, true);
+          } else {
+            game.loadFromSlot(modalCursorIndex);
+          }
+        }
+      } else if (activeModalType === 'config') {
+        const keys = Object.keys(input.bindings);
+        if (up) { modalCursorIndex = (modalCursorIndex - 1 + keys.length) % keys.length; renderConfigModal(true); }
+        else if (down) { modalCursorIndex = (modalCursorIndex + 1) % keys.length; renderConfigModal(true); }
+        else if (confirm) { startRemap(keys[modalCursorIndex]); }
+      }
+    }
+
+    function openInventoryModal(keepCursor = false) {
+      if (!game || !game.player) return;
+      game.state = 'modal';
+      activeModalType = 'inventory';
+      if (!keepCursor) modalCursorIndex = 0;
+      const grid = document.getElementById('inventory-grid');
+      const descBox = document.getElementById('inventory-desc');
+
+      if (game.player.inventory.length === 0) {
+        grid.innerHTML = `<div class="col-span-2 text-center text-slate-400 py-8">持ち物袋には何も入っていません。</div>`;
+        descBox.textContent = 'アイテムがありません。';
+      } else {
+        modalCursorIndex = Math.max(0, Math.min(modalCursorIndex, game.player.inventory.length - 1));
+        grid.innerHTML = game.player.inventory.map((item, idx) => {
+          const spec = ITEM_TYPES[item.typeId];
+          const selected = idx === modalCursorIndex;
+          return `
+            <div class="flex items-center justify-between p-2.5 rounded-xl ${selected ? 'bg-amber-950/70 border-2 border-amber-400 shadow-lg' : 'bg-slate-800/90 border border-slate-700'} hover:border-amber-400 transition">
+              <div class="flex items-center gap-2 cursor-pointer" onclick="modalCursorIndex=${idx}; openInventoryModal(true);">
+                <span class="text-xl">${spec.icon}</span>
+                <div>
+                  <div class="font-bold text-sm text-slate-100">${selected ? '▶ ' : ''}${spec.name} <span class="text-amber-300 text-xs">×${item.count}</span></div>
+                  <div class="text-[11px] text-slate-400 line-clamp-1">${spec.desc}</div>
+                </div>
+              </div>
+              <button onclick="game.useItem('${item.typeId}'); openInventoryModal(true);" class="btn-crimson px-3 py-1.5 rounded-lg text-xs font-bold text-white shrink-0 ml-2 cursor-pointer">
+                使う
+              </button>
+            </div>
+          `;
+        }).join('');
+        const curSpec = ITEM_TYPES[game.player.inventory[modalCursorIndex].typeId];
+        descBox.textContent = curSpec ? curSpec.desc : '';
+      }
+      document.getElementById('modal-inventory').classList.remove('hidden');
+    }
+
+    function openSaveLoadModal(allowSave = true, keepCursor = false) {
+      if (!game) return;
+      if (game.state === 'playing') game.state = 'modal';
+      activeModalType = 'saveload';
+      saveModalAllowSave = allowSave;
+      if (!keepCursor) modalCursorIndex = 0;
+      const list = document.getElementById('save-slots-list');
+      document.getElementById('saveload-title').innerHTML = allowSave
+        ? `<span>💾</span> <span>どこでもセーブ＆ロード（全10スロット）</span>`
+        : `<span>📜</span> <span>セーブデータから再開（全10スロット）</span>`;
+
+      let html = '';
+      for (let i = 0; i < 10; i++) {
+        const info = game.getSlotSummary(i);
+        const selBorder = i === modalCursorIndex ? 'border-2 border-amber-300 ring-1 ring-amber-400/50' : 'border border-amber-500/40';
+        if (info) {
+          html += `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-slate-800/90 ${selBorder}">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-amber-600/30 text-amber-300 font-bold text-xs">${i === modalCursorIndex ? '▶ ' : ''}SLOT ${i + 1}</span>
+                  <span class="font-bold text-sm text-white">B${info.floor}F / Lv.${info.level}</span>
+                  <span class="text-xs text-rose-300">HP ${info.hp}/${info.maxHp}</span>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-1">保存日時: ${info.savedAt} ｜ 討伐数: ${info.defeatedCount || 0}</div>
+              </div>
+              <div class="flex items-center gap-2">
+                ${allowSave ? `<button onclick="game.saveToSlot(${i}); openSaveLoadModal(true, true);" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer">上書きセーブ</button>` : ''}
+                <button onclick="game.loadFromSlot(${i});" class="btn-wa px-3.5 py-1.5 rounded-lg text-amber-100 text-xs font-bold cursor-pointer">ロード</button>
+              </div>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 ${i === modalCursorIndex ? 'border-2 border-amber-300' : 'border border-slate-800'}">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-bold text-xs">${i === modalCursorIndex ? '▶ ' : ''}SLOT ${i + 1}</span>
+                <span class="text-xs text-slate-500">--- 空きスロット ---</span>
+              </div>
+              ${allowSave ? `<button onclick="game.saveToSlot(${i}); openSaveLoadModal(true, true);" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-emerald-100 text-xs font-bold cursor-pointer">ここにセーブ</button>` : `<span class="text-xs text-slate-600">データなし</span>`}
+            </div>
+          `;
+        }
+      }
+      list.innerHTML = html;
+      document.getElementById('modal-saveload').classList.remove('hidden');
+    }
+
+    function renderConfigModal(keepCursor = false) {
+      if (game && game.state === 'playing') game.state = 'modal';
+      activeModalType = 'config';
+      if (!keepCursor) modalCursorIndex = 0;
+      input.updateGamepadUI();
+      const banner = document.getElementById('config-waiting-banner');
+      if (input.remappingAction) {
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      const list = document.getElementById('config-bindings-list');
+      list.innerHTML = Object.entries(input.bindings).map(([actionKey, info], idx) => {
+        const isRemapping = input.remappingAction === actionKey;
+        const isSelected = idx === modalCursorIndex;
+        return `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-800/90 border ${isRemapping ? 'border-amber-400 bg-amber-950/40' : (isSelected ? 'border-2 border-amber-300' : 'border-slate-700')}">
+            <div class="font-bold text-sm text-slate-100">${isSelected ? '▶ ' : ''}${info.label}</div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-1 rounded bg-slate-950 border border-slate-600 text-xs text-sky-300 font-mono">${info.key}</span>
+              <span class="px-2 py-1 rounded bg-slate-950 border border-slate-600 text-xs text-emerald-300 font-bold">GP: ${input.getButtonLabel(info.gpButton)}</span>
+              <button onclick="startRemap('${actionKey}')" class="btn-wa px-3 py-1 rounded-lg text-xs font-bold text-amber-200 cursor-pointer">
+                ${isRemapping ? '入力待ち...' : '変更'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('modal-config').classList.remove('hidden');
+    }
+
+    function startRemap(actionKey) {
+      input.remappingAction = actionKey;
+      renderConfigModal(true);
+    }
+
+    function openEncyclopediaModal() {
+      activeModalType = 'encyclopedia';
+      const grid = document.getElementById('encyclopedia-grid');
+      grid.innerHTML = ENEMY_DB.map(e => `
+        <div class="p-3 rounded-xl bg-slate-800/90 border border-slate-700 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-bold text-sm text-amber-200">No.${e.id} ${e.name}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-950 text-slate-300">B${e.minF}〜${e.maxF}F</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed mb-2">${e.desc}</p>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-400 border-t border-slate-700/70 pt-1.5">
+            <span>HP:${e.hp} / 攻撃:${e.atk}</span>
+            <span class="w-3 h-3 rounded-full inline-block border border-white/30" style="background:${e.color}"></span>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('modal-encyclopedia').classList.remove('hidden');
+    }
+
+    // ==================== 8. 確実な起動＆メインループ ====================
+    function initApp() {
+      if (game) return;
+      game = new UmamimiGame();
+      sound.updateUI();
+
+      document.getElementById('btn-start-game').addEventListener('click', () => game.startNewGame());
+      document.getElementById('btn-open-load').addEventListener('click', () => openSaveLoadModal(false));
+      document.getElementById('btn-open-config').addEventListener('click', () => renderConfigModal());
+      document.getElementById('btn-open-encyclopedia').addEventListener('click', () => openEncyclopediaModal());
+      document.getElementById('btn-title-sound').addEventListener('click', () => sound.toggle());
+
+      document.getElementById('btn-hud-bag').addEventListener('click', () => openInventoryModal());
+      document.getElementById('btn-hud-save').addEventListener('click', () => openSaveLoadModal(true));
+      document.getElementById('btn-hud-config').addEventListener('click', () => renderConfigModal());
+      document.getElementById('btn-hud-sound').addEventListener('click', () => sound.toggle());
+
+      document.getElementById('btn-item-prev')?.addEventListener('click', () => game.cycleQuickSlot(-1));
+      document.getElementById('btn-item-next')?.addEventListener('click', () => game.cycleQuickSlot(1));
+      document.getElementById('btn-item-use-selected')?.addEventListener('click', () => game.useSelectedQuickItem());
+
+      document.getElementById('touch-btn-attack')?.addEventListener('touchstart', (e) => { e.preventDefault(); game.triggerSwordAttack(); });
+      document.getElementById('touch-btn-special')?.addEventListener('touchstart', (e) => { e.preventDefault(); game.triggerKamaitachi(); });
+      document.getElementById('touch-btn-interact')?.addEventListener('touchstart', (e) => { e.preventDefault(); game.triggerInteract(); });
+
+      document.querySelectorAll('.close-modal').forEach(btn => {
+        btn.addEventListener('click', closeAllModals);
+      });
+
+      document.getElementById('btn-preset-switch').addEventListener('click', () => {
+        input.gamepadType = 'switch';
+        input.bindings.attack.gpButton = 0;
+        input.bindings.interact.gpButton = 1;
+        input.bindings.special.gpButton = 2;
+        input.bindings.useItem.gpButton = 3;
+        input.saveBindings();
+        renderConfigModal(true);
+      });
+      document.getElementById('btn-preset-ps').addEventListener('click', () => {
+        input.gamepadType = 'ds5';
+        input.bindings.attack.gpButton = 0;
+        input.bindings.interact.gpButton = 1;
+        input.bindings.special.gpButton = 2;
+        input.bindings.useItem.gpButton = 3;
+        input.saveBindings();
+        renderConfigModal(true);
+      });
+      document.getElementById('btn-reset-config').addEventListener('click', () => {
+        input.resetBindings();
+        renderConfigModal(true);
+      });
+
+      document.getElementById('btn-result-retry').addEventListener('click', () => {
+        closeAllModals();
+        game.startNewGame();
+      });
+      document.getElementById('btn-result-title').addEventListener('click', () => {
+        closeAllModals();
+        game.state = 'title';
+        document.getElementById('game-screen').classList.add('hidden');
+        document.getElementById('title-screen').classList.remove('hidden');
+      });
+
+      let lastTime = performance.now();
+      function mainLoop(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+        game.update(dt);
+        game.render();
+        requestAnimationFrame(mainLoop);
+      }
+      requestAnimationFrame(mainLoop);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
